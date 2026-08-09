@@ -7,73 +7,70 @@
 <link rel="icon" href="favicon.ico" type="image/x-icon">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
-body{
+body {
     background:#ffffff;
-    color:#222222;
+    color:#222;
     font-family:system-ui,-apple-system,Segoe UI,sans-serif;
-    padding:30px 16px;
-    max-width:720px;
-    margin:0 auto;
 }
-.title{
+.page-title{
     text-align:center;
-    font-size:28px;
-    margin-bottom:36px;
-    color:#111111;
+    padding:24px 10px;
+    font-size:26px;
 }
-.chat-box{
-    background:#f7f7f9;
-    border-radius:14px;
-    padding:20px 16px;
-}
-.msg-item{
+.wrapper{
+    max-width:1100px;
+    margin:0 auto;
     display:flex;
-    gap:12px;
-    margin-bottom:22px;
+    border:1px solid #e5e5e5;
+    height:620px;
+}
+.sidebar{
+    width:260px;
+    background:#f6f7f8;
+    border-right:1px solid #e5e5e5;
+    overflow-y:auto;
+}
+.sidebar-item{
+    padding:14px 18px;
     cursor:pointer;
+    transition:background 0.2s;
 }
-.avatar{
-    width:44px;
-    height:44px;
-    border-radius:8px;
-    background:#dde3ee;
-    flex-shrink:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:18px;
-    color:#2b3b61;
+.sidebar-item:hover{
+    background:#e9ebed;
 }
-.bubble{
-    background:#e9ecf4;
-    padding:10px 14px;
-    border-radius:0 10px 10px 10px;
-    max-width:75%;
-    font-size:15px;
-    color:#222838;
+.sidebar-item.active{
+    background:#dde0e3;
 }
-info-card{
-    display:block;
-    margin-top:24px;
-    background:#f0f2f8;
-    border-radius:12px;
-    padding:20px;
+.content-panel{
+    flex:1;
+    padding:30px 40px;
+    overflow-y:auto;
+}
+.info-block{
     display:none;
 }
-info-card.show{
+.info-block.show{
     display:block;
 }
-info-card h3{
-    margin-bottom:10px;
-    color:#2058b8;
+.info-block h2{
+    font-size:22px;
+    margin-bottom:16px;
+    color:#1f4b99;
 }
-info-card p{
-    line-height:1.75;
-    color:#2b3448;
-    font-size:15px;
+.info-block p{
+    line-height:1.8;
+    font-size:16px;
+    color:#333;
+}
+.empty-tip{
+    color:#aaaaaa;
+    font-size:16px;
+    text-align:center;
+    margin-top:120px;
 }
 .back-link{
-    margin-top:40px;
+    max-width:1100px;
+    margin:30px auto;
     text-align:center;
 }
 .back-link a{
@@ -83,62 +80,69 @@ info-card p{
 .back-link a:hover{
     text-decoration:underline;
 }
+@media (max-width:768px){
+    .wrapper{
+        flex-direction:column;
+        height:auto;
+    }
+    .sidebar{
+        width:100%;
+        height:auto;
+        max-height:280px;
+        border-right:none;
+        border-bottom:1px solid #e5e5e5;
+    }
+    .content-panel{
+        min-height:400px;
+    }
+}
 </style>
 </head>
 <body>
-<h1 class="title">制作团队 — Computer X</h1>
-<div class="chat-box">
-    <div class="msg-item" data-id="m1">
-        <div class="avatar">A</div>
-        <div class="bubble">大家好，我是项目发起人，主导网站整体规划、首页粒子动画与前端页面开发。</div>
+<div class="page-title">制作团队 — Computer X</div>
+<div class="wrapper">
+    <div class="sidebar">
+        <div class="sidebar-item" data-target="person1">成员A｜项目发起 & 前端开发</div>
+        <div class="sidebar-item" data-target="person2">成员B｜资源收集 & 资料整理</div>
+        <div class="sidebar-item" data-target="person3">成员C｜内容创作 & 文稿校对</div>
+        <div class="sidebar-item" data-target="person4">成员D｜测试体验 & 优化建议</div>
     </div>
-    <div class="msg-item" data-id="m2">
-        <div class="avatar">B</div>
-        <div class="bubble">我主要负责收集整理计算机工具资源，筛选各类实用软件，整理站点资料。</div>
-    </div>
-    <div class="msg-item" data-id="m3">
-        <div class="avatar">C</div>
-        <div class="bubble">我负责撰写硬件、网络相关技术笔记，校对文章内容，修正文档错误。</div>
-    </div>
-    <div class="msg-item" data-id="m4">
-        <div class="avatar">D</div>
-        <div class="bubble">主要参与网站部署测试，体验网站各个页面，提出改进意见与优化建议。</div>
+    <div class="content-panel">
+        <div class="empty-tip">请在左侧点击成员查看介绍</div>
+        <div class="info-block" id="person1">
+            <h2>成员A｜项目发起 & 前端开发</h2>
+            <p>Computer‑X项目发起者。负责网站整体设计思路，编写首页Canvas粒子动画，完成各个HTML页面制作，管理GitHub源码仓库，完成Cloudflare Pages部署上线。<br><br>
+爱好网页技术、硬件与网络实操，希望把实践经验整理公开分享。</p>
+        </div>
+        <div class="info-block" id="person2">
+            <h2>成员B｜资源收集 & 资料整理</h2>
+            <p>搜集互联网各类优质工具，甄别软件优劣，整理工具清单，筛选出轻量化、实用性强的资源，为网站内容提供素材储备。</p>
+        </div>
+        <div class="info-block" id="person3">
+            <h2>成员C｜内容创作 & 文稿校对</h2>
+            <p>编写硬件科普、系统技巧、网络知识类文章。对全部文稿进行审阅校对，修正事实错误，优化文字表达，保证内容通俗易懂。</p>
+        </div>
+        <div class="info-block" id="person4">
+            <h2>成员D｜测试体验 & 优化建议</h2>
+            <p>全页面功能测试，发现网页bug、体验问题。站在读者角度给出页面布局、内容编排、交互方面的修改建议，参与项目讨论。</p>
+        </div>
     </div>
 </div>
-<!--详情卡片区域-->
-<info-card id="m1">
-    <h3>成员A｜项目发起 & 前端开发</h3>
-    <p>Computer‑X项目发起者。负责网站整体设计思路，编写首页Canvas粒子动画，完成各个HTML页面制作，管理GitHub源码仓库，完成Cloudflare Pages部署上线。<br>
-爱好网页技术、硬件与网络实操</p>
-</info-card>
-<info-card id="m2">
-    <h3>成员B｜资源收集 & 资料整理</h3>
-    <p>搜集互联网各类优质工具，甄别软件优劣，整理工具清单，筛选出轻量化、实用性强的资源，为网站内容提供素材储备。</p>
-</info-card>
-<info-card id="m3">
-    <h3>成员C｜内容创作 & 文稿校对</h3>
-    <p>编写硬件科普、系统技巧、网络知识类文章。对全部文稿进行审阅校对，修正事实错误，优化文字表达，保证内容通俗易懂。</p>
-</info-card>
-<info-card id="m4">
-    <h3>成员D｜测试体验 & 优化建议</h3>
-    <p>全页面功能测试，发现网页bug、体验问题。站在读者角度给出页面布局、内容编排、交互方面的修改建议，参与项目讨论。</p>
-</info-card>
 <div class="back-link">
     <a href="index.html">← 返回首页</a>
 </div>
 <script>
-const items = document.querySelectorAll('.msg-item');
-const cards = document.querySelectorAll('info-card');
-items.forEach(item=>{
-    item.addEventListener('click',()=>{
-        const id = item.getAttribute('data-id');
-        const targetCard = document.getElementById(id);
-        if(targetCard.classList.contains('show')){
-            targetCard.classList.remove('show');
-        }else{
-            cards.forEach(c=>c.classList.remove('show'));
-            targetCard.classList.add('show');
-        }
+const items = document.querySelectorAll('.sidebar-item');
+const blocks = document.querySelectorAll('.info-block');
+const emptyTip = document.querySelector('.empty-tip');
+items.forEach(el=>{
+    el.addEventListener('click',function(){
+        items.forEach(i=>i.classList.remove('active'));
+        this.classList.add('active');
+        const targetId = this.getAttribute('data-target');
+        emptyTip.style.display = "none";
+        blocks.forEach(b=>b.classList.remove('show'));
+        document.getElementById(targetId).classList.add('show');
     })
 })
 </script>
