@@ -62,11 +62,18 @@ body {
     font-size:16px;
     color:#333;
 }
-.empty-tip{
+.empty-tip-pc{
     color:#aaaaaa;
     font-size:16px;
     text-align:center;
     margin-top:120px;
+}
+.empty-tip-mobile{
+    display:none;
+    color:#aaaaaa;
+    font-size:16px;
+    text-align:center;
+    margin-top:40px;
 }
 .back-link{
     max-width:1100px;
@@ -95,6 +102,12 @@ body {
     .content-panel{
         min-height:400px;
     }
+    .empty-tip-pc{
+        display:none;
+    }
+    .empty-tip-mobile{
+        display:block;
+    }
 }
 </style>
 </head>
@@ -108,7 +121,8 @@ body {
         <div class="sidebar-item" data-target="person4">成员D｜测试体验 & 优化建议</div>
     </div>
     <div class="content-panel">
-        <div class="empty-tip">请在左侧点击成员查看介绍</div>
+        <div class="empty-tip-pc">请在左侧点击成员查看介绍</div>
+        <div class="empty-tip-mobile">请在上方点击成员查看介绍</div>
         <div class="info-block" id="person1">
             <h2>成员A｜项目发起 & 前端开发</h2>
             <p>Computer‑X项目发起者。负责网站整体设计思路，编写首页Canvas粒子动画，完成各个HTML页面制作，管理GitHub源码仓库，完成Cloudflare Pages部署上线。<br><br>
@@ -134,13 +148,15 @@ body {
 <script>
 const items = document.querySelectorAll('.sidebar-item');
 const blocks = document.querySelectorAll('.info-block');
-const emptyTip = document.querySelector('.empty-tip');
+const tipPc = document.querySelector('.empty-tip-pc');
+const tipMobile = document.querySelector('.empty-tip-mobile');
 items.forEach(el=>{
     el.addEventListener('click',function(){
         items.forEach(i=>i.classList.remove('active'));
         this.classList.add('active');
         const targetId = this.getAttribute('data-target');
-        emptyTip.style.display = "none";
+        tipPc.style.display = "none";
+        tipMobile.style.display = "none";
         blocks.forEach(b=>b.classList.remove('show'));
         document.getElementById(targetId).classList.add('show');
     })
