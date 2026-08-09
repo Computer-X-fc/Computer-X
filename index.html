@@ -23,8 +23,6 @@ const ctx = canvas.getContext('2d');
 let w,h;
 let dpr = window.devicePixelRatio || 1;
 let particles = [];
-
-// 动画常量
 const DURATION = 5000;
 const HOLD_TIME = 1000;
 const FLY_TO_CORNER_DURATION = 1000;
@@ -44,28 +42,20 @@ const RESIZE_DELAY = 120;
 const SMOOTH_FACTOR = 0.08;
 const CORNER_TARGET_X = 0;
 const CORNER_TARGET_Y = 0;
-
-// 全局状态
 let startTime = 0;
 let targetPoints = [];
 let finished = false;
 let holdStart = 0;
-
-// 阶段：飞往左上角
 let flyToCorner = false;
 let flyStart = 0;
-// 阶段：左上角爆炸
 let explodeStart = 0;
 let isExploding = false;
 let explodeComplete = false;
-
 let bgFadeStart = 0;
 let pageRedirected = false;
 let resizeTimer = null;
-
 const tempCanvas = document.createElement('canvas');
 const tempCtx = tempCanvas.getContext('2d');
-
 function resize(){
     dpr = window.devicePixelRatio || 1;
     w = innerWidth;
@@ -73,12 +63,10 @@ function resize(){
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
-
     tempCanvas.width = w;
     tempCanvas.height = h;
     targetPoints = createTargetPoints();
 }
-
 function createTargetPoints(){
     const size = Math.min(w,h) * FONT_SCALE;
     tempCtx.clearRect(0,0,w,h);
@@ -101,7 +89,6 @@ function createTargetPoints(){
     }
     return points;
 }
-
 function adjustParticlesCount(){
     const targetCount = targetPoints.length;
     while(particles.length < targetCount){
@@ -118,7 +105,6 @@ function adjustParticlesCount(){
         p.targetY = t.y;
     });
 }
-
 class Particle{
     constructor(){
         this.resetRandom();
@@ -126,14 +112,10 @@ class Particle{
         this.targetY = 0;
         this.tx = 0;
         this.ty = 0;
-
         this.breathPhaseX = Math.random() * Math.PI * 2;
         this.breathPhaseY = Math.random() * Math.PI * 2;
-
-        // 飞往左上角
         this.flyVX = 0;
         this.flyVY = 0;
-        // 爆炸参数
         this.expAngle = 0;
         this.expSpeed = 0;
         this.outOfScreen = false;
@@ -150,7 +132,6 @@ class Particle{
         this.tx = px;
         this.ty = py;
     }
-    // 初始化飞往左上角速度
     initFlyToCorner(){
         const dx = CORNER_TARGET_X - this.x;
         const dy = CORNER_TARGET_Y - this.y;
@@ -159,19 +140,16 @@ class Particle{
         this.flyVX = baseSpd * (dx/dist);
         this.flyVY = baseSpd * (dy/dist);
     }
-    // 初始化爆炸向外扩散
     initExplode(){
         this.expAngle = Math.random() * Math.PI * 2;
         this.expSpeed = 0.6 + Math.random() * 2.8;
     }
     update(progress, time, flyProg, expProg){
         if(!finished){
-            // 汇聚缓动
             const easeProgress = 1 - Math.pow(1-progress,3);
             this.x = this.baseX + (this.tx - this.baseX)*easeProgress;
             this.y = this.baseY + (this.ty - this.baseY)*easeProgress;
         }else if(!flyToCorner){
-            // 文字停留呼吸
             this.x += (this.targetX - this.x) * SMOOTH_FACTOR;
             this.y += (this.targetY - this.y) * SMOOTH_FACTOR;
             const breatheX = Math.sin(time * BREATH_SPEED + this.breathPhaseX) * BREATH_AMP;
@@ -179,14 +157,11 @@ class Particle{
             this.x += breatheX;
             this.y += breatheY;
         }else if(!isExploding){
-            // 飞往左上角阶段
             this.x += this.flyVX;
             this.y += this.flyVY;
         }else{
-            // 爆炸扩散
             this.x += Math.cos(this.expAngle) * this.expSpeed;
             this.y += Math.sin(this.expAngle) * this.expSpeed;
-            // 飞出屏幕标记
             if(this.x < -60 || this.y < -60 || this.x > w+60 || this.y>h+60){
                 this.outOfScreen = true;
             }
@@ -195,7 +170,6 @@ class Particle{
     draw(opacity, flyProg, expProg){
         if(this.outOfScreen) return;
         let alpha = opacity;
-        // 爆炸阶段随进度淡出
         if(isExploding){
             alpha = opacity * (1 - expProg);
         }
@@ -205,7 +179,6 @@ class Particle{
         ctx.fill();
     }
 }
-
 function initParticles(){
     particles = [];
     const targetCount = targetPoints.length;
@@ -218,10 +191,8 @@ function initParticles(){
         p.setTarget(t.x,t.y);
     }
 }
-
 resize();
 initParticles();
-
 window.addEventListener('resize',()=>{
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(()=>{
@@ -231,16 +202,13 @@ window.addEventListener('resize',()=>{
         }
     }, RESIZE_DELAY);
 });
-
 function render(time){
-    // 拖尾底色自适应
     if(explodeComplete){
         ctx.fillStyle = `rgba(255,255,255,${TRAIL_ALPHA})`;
     }else{
         ctx.fillStyle = `rgba(8,8,12,${TRAIL_ALPHA})`;
     }
     ctx.fillRect(0,0,w,h);
-
     if(startTime === 0) startTime = time;
     let progress = (time - startTime) / DURATION;
     if(progress >= 1){
@@ -251,8 +219,6 @@ function render(time){
             particles.forEach(p=>p.initFlyToCorner());
         }
     }
-
-    // 文字停留结束 → 开始飞往左上角
     if(finished && !flyToCorner){
         const holdUsed = time - holdStart;
         if(holdUsed >= HOLD_TIME){
@@ -260,13 +226,10 @@ function render(time){
             flyStart = time;
         }
     }
-
     let flyProgress = 0;
     let expProgress = 0;
-
     if(flyToCorner && !isExploding){
         flyProgress = Math.min(1, (time - flyStart)/FLY_TO_CORNER_DURATION);
-        // 抵达左上角，触发爆炸
         if(flyProgress >= 1){
             isExploding = true;
             explodeStart = time;
@@ -280,21 +243,17 @@ function render(time){
             bgFadeStart = time;
         }
     }
-
     const alpha = 0.9;
     for(const p of particles){
         p.update(progress, time, flyProgress, expProgress);
         p.draw(alpha, flyProgress, expProgress);
     }
-
-    // 爆炸完成后背景渐变变白，跳转页面
     if(explodeComplete && !pageRedirected){
         const bgProgress = Math.min(1, (time - bgFadeStart)/FADE_BG_DURATION);
         const r = Math.round(8 + (255 - 8) * bgProgress);
         const g = Math.round(8 + (255 - 8) * bgProgress);
         const b = Math.round(12 + (255 - 12) * bgProgress);
         document.body.style.background = `rgb(${r},${g},${b})`;
-
         if(bgProgress >= 1){
             pageRedirected = true;
             setTimeout(()=>{
@@ -302,7 +261,6 @@ function render(time){
             }, 100);
         }
     }
-
     requestAnimationFrame(render);
 }
 requestAnimationFrame(render);
