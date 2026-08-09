@@ -26,14 +26,13 @@ html,body{
 .title{
     font-size: 42px;
     font-weight: bold;
-    /* 加深蓝色：原rgb(110, 190, 255) → rgb(42, 136, 214) */
     color: rgb(42, 136, 214);
     margin-bottom: 12px;
 }
-/* 通栏分割线，不会遮挡标题 */
+
 .divider{
     width: 100vw;
-    margin-left: -30px; /* 向左延伸抵消容器padding实现通屏 */
+    margin-left: -30px;
     height: 1px;
     background-color: #999;
 }
@@ -56,7 +55,6 @@ html,body{
 <body>
     <div class="container">
         <h1 class="title">Computer X</h1>
-        <!-- 贯穿全屏灰色分割线，位于标题下方，互不遮挡 -->
         <div class="divider"></div>
         <div class="content">
             欢迎来到 Computer X
