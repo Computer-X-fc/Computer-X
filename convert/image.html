@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片格式转换器</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.2);
+      padding: 32px 28px;
+      max-width: 800px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    h1 span { font-size: 2.2rem; }
+    .subhead {
+      color: #64748b;
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+      border-left: 3px solid #94a3b8;
+      padding-left: 14px;
+    }
+    .loading-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .loading-badge.ready { background: #d1fae5; color: #065f46; }
+    .upload-area {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 20px;
+    }
+    .upload-area:hover, .upload-area.dragover {
+      background: #eef2f6;
+      border-color: #3b82f6;
+    }
+    .upload-area input[type="file"] { display: none; }
+    .upload-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: #334155;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .upload-label svg {
+      width: 48px;
+      height: 48px;
+      stroke: #3b82f6;
+      stroke-width: 1.5;
+      fill: none;
+    }
+    .upload-label .small { font-size: 0.85rem; font-weight: 400; color: #64748b; }
+    .preview-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 16px;
+      align-items: flex-start;
+    }
+    .preview-box {
+      flex: 1 1 200px;
+      background: #f1f5f9;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+    }
+    .preview-box p {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 8px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .preview-img {
+      max-width: 100%;
+      max-height: 160px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .preview-img.hidden { display: none; }
+    .placeholder {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 20px 0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 16px;
+      margin: 24px 0 16px;
+    }
+    .format-selector { flex: 2 1 200px; }
+    .format-selector label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .format-selector select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #0f172a;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      cursor: pointer;
+    }
+    .format-selector select:hover { border-color: #3b82f6; }
+    .format-selector select:focus {
+      outline: 2px solid #3b82f6;
+      outline-offset: 2px;
+      border-color: transparent;
+    }
+    .quality-slider { flex: 2 1 200px; }
+    .quality-slider label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .quality-slider input { width: 100%; accent-color: #3b82f6; }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1e293b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1 0 auto;
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 8px 16px -6px rgba(59, 130, 246, 0.4);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      border-color: #cbd5e1;
+      color: #f1f5f9;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 18px;
+      font-size: 0.9rem;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 10px 16px;
+      border-radius: 40px;
+      display: inline-block;
+      max-width: 100%;
+      word-break: break-word;
+    }
+    .footer-note {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 16px;
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 16px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1><span>🖼️</span> 图片格式转换</h1>
+  <div class="subhead">ImageMagick 引擎 · 支持 100+ 种格式读取 · 纯浏览器运行</div>
+  <div id="engineBadge" class="loading-badge">⏳ 正在加载 ImageMagick 引擎（约 16MB，首次较慢）...</div>
+
+  <div class="upload-area" id="dropZone">
+    <label class="upload-label" for="fileInput">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <span>点击选择图片，或拖拽到此处</span>
+      <span class="small">支持 TIFF、PSD、HEIC、RAW 等 100+ 格式</span>
+      <input type="file" id="fileInput" accept="image/*" />
+    </label>
+  </div>
+
+  <div class="preview-section">
+    <div class="preview-box">
+      <p>原图预览</p>
+      <img id="originalPreview" class="preview-img hidden" alt="原始图片预览" />
+      <div id="originalPlaceholder" class="placeholder">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" fill="#94a3b8" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+        暂无图片
+      </div>
+    </div>
+    <div class="preview-box">
+      <p>转换结果预览</p>
+      <img id="convertedPreview" class="preview-img hidden" alt="转换后预览" />
+      <div id="convertedPlaceholder" class="placeholder">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v8" />
+          <path d="M8 12h8" />
+        </svg>
+        等待转换
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="format-selector">
+      <label for="formatSelect">输出格式</label>
+      <select id="formatSelect"></select>
+    </div>
+    <div class="quality-slider">
+      <label>质量 <span id="qualityValue">92%</span></label>
+      <input type="range" id="qualitySlider" min="0" max="100" value="92" step="1" />
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn" id="resetBtn">重置</button>
+    <button class="btn btn-primary" id="convertBtn" disabled>开始转换</button>
+    <button class="btn" id="downloadBtn" disabled>下载转换后图片</button>
+  </div>
+
+  <div id="statusMessage" class="status">就绪，请选择一张图片</div>
+
+  <div class="footer-note">
+    ⚡ ImageMagick WASM 引擎 · 所有处理均在本地完成 · 不会上传到任何服务器
+  </div>
+</div>
+
+<script type="module">
+  // ========== 1. 引入 magick-wasm ==========
+  import {
+    ImageMagick,
+    initializeImageMagick,
+    Magick,
+    MagickFormat,
+  } from "https://cdn.jsdelivr.net/npm/@imagemagick/magick-wasm@0.0.30/dist/index.umd.js";
+
+  // ========== 2. 元素引用 ==========
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const originalPreview = document.getElementById('originalPreview');
+  const originalPlaceholder = document.getElementById('originalPlaceholder');
+  const convertedPreview = document.getElementById('convertedPreview');
+  const convertedPlaceholder = document.getElementById('convertedPlaceholder');
+  const formatSelectEl = document.getElementById('formatSelect');
+  const qualitySlider = document.getElementById('qualitySlider');
+  const qualityValue = document.getElementById('qualityValue');
+  const convertBtn = document.getElementById('convertBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const statusMessage = document.getElementById('statusMessage');
+  const engineBadge = document.getElementById('engineBadge');
+
+  // ========== 3. 输出格式列表（尽量多） ==========
+  const formatOptions = [
+    { value: 'JPG', label: 'JPG (.jpg)', mime: 'image/jpeg' },
+    { value: 'PNG', label: 'PNG (.png)', mime: 'image/png' },
+    { value: 'WEBP', label: 'WebP (.webp)', mime: 'image/webp' },
+    { value: 'AVIF', label: 'AVIF (.avif)', mime: 'image/avif' },
+    { value: 'TIFF', label: 'TIFF (.tiff)', mime: 'image/tiff' },
+    { value: 'BMP', label: 'BMP (.bmp)', mime: 'image/bmp' },
+    { value: 'GIF', label: 'GIF (.gif)', mime: 'image/gif' },
+    { value: 'ICO', label: 'ICO (.ico)', mime: 'image/x-icon' },
+    { value: 'SVG', label: 'SVG (.svg)', mime: 'image/svg+xml' },
+    { value: 'TGA', label: 'TGA (.tga)', mime: 'image/x-tga' },
+    { value: 'PCX', label: 'PCX (.pcx)', mime: 'image/x-pcx' },
+    { value: 'PPM', label: 'PPM (.ppm)', mime: 'image/x-portable-pixmap' },
+    { value: 'PGM', label: 'PGM (.pgm)', mime: 'image/x-portable-graymap' },
+    { value: 'PBM', label: 'PBM (.pbm)', mime: 'image/x-portable-bitmap' },
+    { value: 'XBM', label: 'XBM (.xbm)', mime: 'image/x-xbitmap' },
+    { value: 'XPM', label: 'XPM (.xpm)', mime: 'image/x-xpixmap' },
+    { value: 'JP2', label: 'JPEG 2000 (.jp2)', mime: 'image/jp2' },
+    { value: 'J2K', label: 'JPEG 2000 (.j2k)', mime: 'image/j2k' },
+    { value: 'HDR', label: 'HDR (.hdr)', mime: 'image/vnd.radiance' },
+    { value: 'EXR', label: 'EXR (.exr)', mime: 'image/x-exr' },
+    { value: 'DDS', label: 'DDS (.dds)', mime: 'image/x-dds' },
+    { value: 'DPX', label: 'DPX (.dpx)', mime: 'image/x-dpx' },
+    { value: 'CIN', label: 'CIN (.cin)', mime: 'image/x-cin' },
+    { value: 'PICON', label: 'PICON (.picon)', mime: 'image/x-picon' },
+  ];
+
+  formatSelectEl.innerHTML = '';
+  formatOptions.forEach((opt, idx) => {
+    const option = document.createElement('option');
+    option.value = opt.value;
+    option.textContent = opt.label;
+    option.dataset.mime = opt.mime;
+    if (idx === 0) option.selected = true;
+    formatSelectEl.appendChild(option);
+  });
+
+  // ========== 4. 状态变量 ==========
+  let currentFile = null;
+  let originalObjectUrl = null;
+  let convertedBlob = null;
+  let convertedObjectUrl = null;
+  let convertedMime = null;
+  let engineReady = false;
+
+  // ========== 5. 工具函数 ==========
+  function setStatus(msg, isError = false) {
+    statusMessage.textContent = msg;
+    statusMessage.style.color = isError ? '#b91c1c' : '#475569';
+  }
+
+  function revokeObjectUrl(url) {
+    if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
+  }
+
+  function resetAll() {
+    revokeObjectUrl(originalObjectUrl);
+    revokeObjectUrl(convertedObjectUrl);
+    originalObjectUrl = null;
+    convertedObjectUrl = null;
+    convertedBlob = null;
+    convertedMime = null;
+
+    originalPreview.classList.add('hidden');
+    originalPreview.src = '';
+    originalPlaceholder.style.display = 'flex';
+    convertedPreview.classList.add('hidden');
+    convertedPreview.src = '';
+    convertedPlaceholder.style.display = 'flex';
+
+    fileInput.value = '';
+    currentFile = null;
+    convertBtn.disabled = true;
+    downloadBtn.disabled = true;
+    setStatus('就绪，请选择一张图片');
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img, url });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('无法加载图片')); };
+      img.src = url;
+    });
+  }
+
+  function fileToArrayBuffer(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  // ========== 6. 初始化 ImageMagick 引擎 ==========
+  async function initEngine() {
+    try {
+      setStatus('正在加载 ImageMagick 引擎（首次较慢）...');
+      await initializeImageMagick();
+      engineReady = true;
+      engineBadge.textContent = '✅ ImageMagick 引擎已就绪';
+      engineBadge.classList.add('ready');
+      setStatus('引擎已就绪，请选择图片');
+      console.log('ImageMagick 版本:', Magick.imageMagickVersion);
+      console.log('支持的格式数量:', Object.keys(MagickFormat).length);
+    } catch (err) {
+      console.error(err);
+      engineBadge.textContent = '❌ 引擎加载失败，请刷新页面重试';
+      setStatus('引擎加载失败: ' + err.message, true);
+    }
+  }
+
+  // ========== 7. 文件处理 ==========
+  async function handleFile(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      setStatus('请选择有效的图片文件', true);
+      return;
+    }
+    revokeObjectUrl(originalObjectUrl);
+    revokeObjectUrl(convertedObjectUrl);
+    convertedBlob = null;
+    convertedMime = null;
+    originalObjectUrl = null;
+    convertedObjectUrl = null;
+
+    originalPreview.classList.add('hidden');
+    originalPlaceholder.style.display = 'flex';
+    convertedPreview.classList.add('hidden');
+    convertedPlaceholder.style.display = 'flex';
+    downloadBtn.disabled = true;
+
+    try {
+      setStatus('正在加载图片...');
+      const { img, url } = await loadImageFromFile(file);
+      originalObjectUrl = url;
+
+      originalPreview.src = url;
+      originalPreview.classList.remove('hidden');
+      originalPlaceholder.style.display = 'none';
+
+      currentFile = file;
+      convertBtn.disabled = !engineReady;
+      setStatus(`已加载: ${file.name} (${(file.size / 1024).toFixed(1)} KB) · 点击“开始转换”`);
+    } catch (err) {
+      console.error(err);
+      setStatus(err.message || '图片加载失败', true);
+      resetAll();
+    }
+  }
+
+  // ========== 8. 转换主流程 ==========
+  async function convertImage() {
+    if (!engineReady) {
+      setStatus('引擎尚未加载完成，请稍候...', true);
+      return;
+    }
+    if (!currentFile) {
+      setStatus('没有可转换的图片', true);
+      return;
+    }
+
+    const selectedOption = formatSelectEl.options[formatSelectEl.selectedIndex];
+    const targetFormat = selectedOption.value;
+    const quality = parseInt(qualitySlider.value, 10);
+
+    try {
+      setStatus(`正在转换（${selectedOption.textContent}）...`);
+
+      const arrayBuffer = await fileToArrayBuffer(currentFile);
+      const inputBytes = new Uint8Array(arrayBuffer);
+
+      const outputBytes = ImageMagick.read(inputBytes, (image) => {
+        image.format = targetFormat;
+
+        if (targetFormat === 'JPG' || targetFormat === 'JPEG' || targetFormat === 'WEBP' || targetFormat === 'AVIF') {
+          image.quality = quality;
+        }
+
+        return image.write((data) => data);
+      });
+
+      const blob = new Blob([outputBytes], { type: selectedOption.dataset.mime || 'application/octet-stream' });
+
+      if (convertedObjectUrl) URL.revokeObjectURL(convertedObjectUrl);
+      convertedBlob = blob;
+      convertedMime = blob.type || selectedOption.dataset.mime;
+      convertedObjectUrl = URL.createObjectURL(blob);
+      convertedPreview.src = convertedObjectUrl;
+      convertedPreview.classList.remove('hidden');
+      convertedPlaceholder.style.display = 'none';
+
+      downloadBtn.disabled = false;
+      setStatus(`✅ 转换成功 · ${selectedOption.textContent} · ${(blob.size / 1024).toFixed(1)} KB`);
+    } catch (err) {
+      console.error(err);
+      setStatus(`转换出错: ${err.message || '该格式可能不受支持'}`, true);
+      convertedPreview.classList.add('hidden');
+      convertedPlaceholder.style.display = 'flex';
+      downloadBtn.disabled = true;
+      convertedBlob = null;
+    }
+  }
+
+  // ========== 9. 下载 ==========
+  function downloadConverted() {
+    if (!convertedBlob) {
+      setStatus('没有可下载的转换结果', true);
+      return;
+    }
+
+    const selectedOption = formatSelectEl.options[formatSelectEl.selectedIndex];
+    const extMap = {
+      'JPG': 'jpg', 'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp', 'AVIF': 'avif',
+      'TIFF': 'tiff', 'BMP': 'bmp', 'GIF': 'gif', 'ICO': 'ico', 'SVG': 'svg',
+      'TGA': 'tga', 'PCX': 'pcx', 'PPM': 'ppm', 'PGM': 'pgm', 'PBM': 'pbm',
+      'XBM': 'xbm', 'XPM': 'xpm', 'JP2': 'jp2', 'J2K': 'j2k', 'HDR': 'hdr',
+      'EXR': 'exr', 'DDS': 'dds', 'DPX': 'dpx', 'CIN': 'cin', 'PICON': 'picon'
+    };
+    const ext = extMap[selectedOption.value] || 'bin';
+    const baseName = currentFile ? currentFile.name.replace(/\.[^/.]+$/, '') : 'converted';
+    const fileName = `${baseName}_converted.${ext}`;
+
+    const link = document.createElement('a');
+    link.href = convertedObjectUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setStatus(`⬇️ 已开始下载: ${fileName}`);
+  }
+
+  // ========== 10. 事件绑定 ==========
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      const file = e.dataTransfer.files[0];
+      if (file.type.startsWith('image/')) handleFile(file);
+      else setStatus('请拖拽图片文件', true);
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  qualitySlider.addEventListener('input', (e) => {
+    qualityValue.textContent = e.target.value + '%';
+  });
+
+  convertBtn.addEventListener('click', convertImage);
+  downloadBtn.addEventListener('click', downloadConverted);
+  resetBtn.addEventListener('click', resetAll);
+
+  // ========== 11. 启动 ==========
+  resetAll();
+  initEngine();
+</script>
+</body>
+</html>
