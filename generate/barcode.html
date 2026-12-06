@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>条形码工具 · Computer X</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%234f46e5'/><stop offset='1' stop-color='%237c3aed'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 30 L70 70 M70 30 L30 70' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--brand-soft:#eff6ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--shadow:0 10px 30px rgba(17,24,39,.08)}
+body.theme-dark{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;width:100%}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;align-items:center;gap:12px;height:64px;max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;margin-right:auto}
+.about-link{margin-right:0;margin-left:2px;text-align:right}
+.about-link:hover span{color:var(--brand)}
+.logo small{font-weight:500;font-size:11px;color:var(--sub);display:block;line-height:1;margin-top:2px}
+.back{font-size:14px;color:var(--sub);padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.back:hover{color:var(--brand);border-color:var(--brand)}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+main{flex:1;padding:34px 0 50px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{margin:0 0 22px;color:var(--sub);font-size:14px;line-height:1.7}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h4{margin:0 0 10px;font-size:14px;color:var(--sub);font-weight:600}
+button{font:inherit;cursor:pointer}
+.input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:0 13px;font-size:14.5px;outline:none;height:44px}
+textarea{height:auto;min-height:180px;padding:12px 13px;line-height:1.7;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.btn{height:42px;padding:0 18px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+label.fl{display:block;font-size:12.5px;color:var(--sub);margin:0 0 6px}
+.res{margin-top:14px;font-size:13.5px;color:var(--sub);line-height:1.9;white-space:pre-line;word-break:break-all}
+.res b{color:var(--ink)}
+.tip{font-size:12.5px;color:var(--sub);line-height:1.8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--sub);cursor:pointer}
+.chip.on{color:#fff;background:var(--brand);border-color:var(--brand);font-weight:600}
+table.sl{width:100%;border-collapse:collapse;font-size:13px}
+table.sl th,table.sl td{border:1px solid var(--line);padding:7px 9px;text-align:left;word-break:break-all}
+table.sl th{background:var(--bg);color:var(--sub);font-weight:600}
+.qr{display:grid;place-items:center;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--line);min-height:120px}
+.qr canvas{max-width:100%;height:auto}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (prefers-color-scheme:dark){body:not(.theme-light){--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tab{padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
+.tab:hover{border-color:var(--brand);color:var(--brand)}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.tabsbar{margin:0 0 18px}
+.tabdesc{margin:6px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6;padding-left:2px}
+#bcResults>div{margin:8px 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;word-break:break-all;font-family:ui-monospace,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="../index.html">
+      <span>Computer X<small>工具中心</small></span>
+    </a>
+    <a class="back" href="../index.html">← 返回首页</a>
+    <button class="iconbtn" id="themeBtn" aria-label="切换主题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="logo about-link" href="../about.html"><span>关于我们<small>About Us</small></span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>条形码工具</h1>
+    <p class="sub">生成 EAN-13、CODE128、UPC、ITF、CODE39 等条形码并下载；也可从图片识别条形码内容（依赖浏览器 BarcodeDetector 支持）。</p>
+    <div class="tabsbar">
+      <div class="tabs" id="subTabs">
+        <button class="tab on" data-mode="0" data-desc="输入内容选择格式，生成条形码并下载 SVG/PNG">生成</button>
+        <button class="tab" data-mode="1" data-desc="从图片中识别条形码（EAN/UPC/CODE128 等）">识别图片</button>
+      </div>
+      <div class="tabdesc" id="tabDesc">输入内容选择格式，生成条形码并下载 SVG/PNG</div>
+    </div>
+    <section class="panel" id="bcGenPanel">
+      <div class="grid2">
+        <div><label class="fl">内容</label><input class="input" id="bcVal" value="6901234567892"></div>
+        <div><label class="fl">格式</label><select id="bcFmt">
+          <option value="EAN13">EAN-13（商品码，13 位）</option>
+          <option value="EAN8">EAN-8（8 位）</option>
+          <option value="UPC">UPC-A（12 位）</option>
+          <option value="CODE128">CODE128（任意字符）</option>
+          <option value="CODE39">CODE39</option>
+          <option value="ITF14">ITF-14（14 位）</option>
+          <option value="ITF">ITF</option>
+          <option value="MSI">MSI</option>
+          <option value="pharmacode">Pharmacode</option>
+        </select></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="fl" style="margin:0">宽度 <input type="range" id="bcW" min="1" max="4" step="1" value="2" style="vertical-align:middle"></label>
+        <label class="fl" style="margin:0">高度 <input type="range" id="bcH" min="40" max="160" step="10" value="90" style="vertical-align:middle"></label>
+        <label class="fl" style="margin:0"><input type="checkbox" id="bcText" checked> 显示文字</label>
+      </div>
+      <div class="qr" style="margin-top:14px;background:#fff"><svg id="bcSvg"></svg></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="bcRun">生成</button>
+        <button class="btn ghost" id="bcDl">下载 SVG</button>
+        <button class="btn ghost" id="bcDlPng">下载 PNG</button>
+      </div>
+      <div class="res" id="bcMsg"></div>
+    </section>
+    <section class="panel" id="bcScanPanel" hidden>
+      <div class="row">
+        <input type="file" id="bcFile" accept="image/*" multiple hidden>
+        <button class="btn" id="bcPick">选择图片</button>
+        <button class="btn ghost" id="bcPaste">从剪贴板粘贴</button>
+        <button class="btn ghost" id="bcClear">清空结果</button>
+      </div>
+      <div class="res" id="bcScanMsg">支持 EAN-13/EAN-8/UPC-A/UPC-E/CODE128/CODE39/CODE93/ITF/Codabar 等常见条形码；双击结果可复制。识别在本地完成。</div>
+      <div id="bcResults"></div>
+    </section>
+    <p class="tip">EAN-13 / EAN-8 / UPC 会自动补全校验位；CODE128 可编码任意 ASCII 字符。图片识别需要浏览器支持 BarcodeDetector（Chrome/Edge/Android 较新版本通常支持）。</p>
+  </div>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Computer X</div></footer>
+<script src="../lib/JsBarcode.all.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const themeBtn = $("#themeBtn");
+function applyTheme(t){ document.body.classList.toggle("theme-dark", t === "dark"); document.body.classList.toggle("theme-light", t === "light"); try { localStorage.setItem("computerx.theme", t); } catch {} }
+applyTheme((() => { try { return localStorage.getItem("computerx.theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); } catch { return "light"; } })());
+themeBtn.onclick = () => applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+document.getElementById("y").textContent = new Date().getFullYear();
+/* 剪贴板安全封装：file:// 或非安全环境下自动降级 */
+window.__copySafe = async function(t){
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
+};
+async function copyText(t, btn){ const ok = await window.__copySafe(t); if (btn) { const o = btn.dataset.label || btn.textContent; btn.dataset.label = o; btn.textContent = ok ? "已复制" : "复制失败"; setTimeout(() => btn.textContent = o, 1200); } }
+
+const S = () => window.JsBarcode;
+function gen(){
+  const v = $("#bcVal").value.trim(), fmt = $("#bcFmt").value;
+  if (!v){ $("#bcMsg").textContent = "请输入内容"; return; }
+  try {
+    S()("#bcSvg", v, {
+      format: fmt,
+      width: +$("#bcW").value,
+      height: +$("#bcH").value,
+      displayValue: $("#bcText").checked,
+      font: "sans-serif",
+      fontSize: 16,
+      margin: 12,
+      background: "#ffffff",
+      lineColor: "#000000"
+    });
+    $("#bcMsg").textContent = "已生成 " + fmt + " 条形码";
+  } catch (e) { $("#bcMsg").textContent = "生成失败：" + (e.message || e) + "（检查位数或字符是否合法）"; }
+}
+["#bcVal","#bcFmt","#bcW","#bcH","#bcText"].forEach(s => $(s).addEventListener("input", gen));
+$("#bcRun").onclick = gen;
+$("#bcDl").onclick = () => {
+  const svg = $("#bcSvg").outerHTML;
+  const url = URL.createObjectURL(new Blob(['<?xml version="1.0"?>' + svg], {type:"image/svg+xml"}));
+  const a = document.createElement("a"); a.href = url; a.download = "barcode.svg"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+$("#bcDlPng").onclick = () => {
+  const svg = $("#bcSvg"), vb = svg.viewBox.baseVal;
+  const w = (vb && vb.width) || svg.width.baseVal.value || 400, h = (vb && vb.height) || svg.height.baseVal.value || 140;
+  const scale = 2;
+  const cv = document.createElement("canvas"); cv.width = w * scale; cv.height = h * scale;
+  const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,cv.width,cv.height);
+  const img = new Image();
+  const xml = new XMLSerializer().serializeToString(svg);
+  img.onload = () => { g.drawImage(img, 0, 0, cv.width, cv.height); const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "barcode.png"; a.click(); };
+  img.onerror = () => { $("#bcMsg").textContent = "PNG 导出失败，请用「下载 SVG」。"; };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+};
+
+/* ===== 标签页 ===== */
+function showPanel(mode){
+  const i = Number(mode);
+  $("#bcGenPanel").hidden = i !== 0;
+  $("#bcScanPanel").hidden = i !== 1;
+}
+document.querySelectorAll('#subTabs .tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('#subTabs .tab').forEach(x => x.classList.toggle('on', x === t));
+  const d = document.getElementById('tabDesc'); if (d) d.textContent = t.dataset.desc || '';
+  showPanel(t.dataset.mode);
+});
+
+/* ===== 条形码识别 ===== */
+const BC_FORMATS = ["ean_13","ean_8","upc_a","upc_e","code_128","code_39","code_93","itf","codabar","pdf417","data_matrix","aztec"];
+function rowHtml(name, text, cls){
+  const d = document.createElement("div");
+  const b = document.createElement("b"); b.textContent = name + "：";
+  const span = document.createElement("span"); span.textContent = text;
+  if (cls === "err") d.style.color = "var(--bad)";
+  d.appendChild(b); d.appendChild(span);
+  d.title = "双击复制";
+  d.ondblclick = () => copyText(text);
+  return d;
+}
+async function decodeBarcodeImage(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url;
+    await img.decode();
+    if (!("BarcodeDetector" in window)) {
+      return { ok: false, msg: "当前浏览器不支持 BarcodeDetector，无法在本地识别条形码（可尝试最新版 Chrome/Edge/Android）" };
+    }
+    let formats = BC_FORMATS;
+    try {
+      const supported = await BarcodeDetector.getSupportedFormats();
+      formats = BC_FORMATS.filter(f => supported.includes(f));
+      if (!formats.length) formats = supported;
+    } catch {}
+    const det = new BarcodeDetector({ formats });
+    const codes = await det.detect(img);
+    if (!codes.length) return { ok: false, msg: "未识别到条形码（请确保图片清晰、条码完整）" };
+    return { ok: true, msg: codes.map(c => `[${c.format}] ${c.rawValue}`).join("\n") };
+  } catch (e) {
+    return { ok: false, msg: "识别失败：" + (e.message || e) };
+  } finally { URL.revokeObjectURL(url); }
+}
+$("#bcPick").onclick = () => $("#bcFile").click();
+$("#bcFile").onchange = async e => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  const box = $("#bcResults");
+  $("#bcScanMsg").textContent = "正在识别 " + files.length + " 张图片…";
+  for (const f of files){
+    const r = await decodeBarcodeImage(f);
+    box.appendChild(rowHtml(f.name, r.msg, r.ok ? "" : "err"));
+  }
+  $("#bcScanMsg").textContent = "识别完成（共 " + files.length + " 张）";
+  e.target.value = "";
+};
+$("#bcPaste").onclick = async () => {
+  try {
+    const items = await navigator.clipboard.read();
+    const box = $("#bcResults");
+    let found = 0;
+    for (const it of items){
+      const t = it.types.find(x => x.startsWith("image/"));
+      if (!t) continue;
+      found++;
+      const blob = await it.getType(t);
+      const r = await decodeBarcodeImage(new File([blob], "clipboard.png", { type: t }));
+      box.appendChild(rowHtml("剪贴板图片", r.msg, r.ok ? "" : "err"));
+    }
+    $("#bcScanMsg").textContent = found ? "识别完成" : "剪贴板里没有图片";
+  } catch (e) { $("#bcScanMsg").textContent = "无法读取剪贴板，请改用「选择图片」"; }
+};
+$("#bcClear").onclick = () => { $("#bcResults").innerHTML = ""; $("#bcScanMsg").textContent = "支持 EAN-13/EAN-8/UPC-A/UPC-E/CODE128/CODE39/CODE93/ITF/Codabar 等常见条形码；双击结果可复制。识别在本地完成。"; };
+
+gen();
+</script>
+</body>
+</html>
