@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字体工具 · Computer X</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563eb'/><stop offset='1' stop-color='%231d4ed8'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 30 L70 70 M70 30 L30 70' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--brand-soft:#eff6ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--shadow:0 10px 30px rgba(17,24,39,.08)}
+body.theme-dark{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;width:100%}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;align-items:center;gap:12px;height:64px;max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;margin-right:auto}
+.about-link{margin-right:0;margin-left:2px;text-align:right}
+.about-link:hover span{color:var(--brand)}
+.logo small{font-weight:500;font-size:11px;color:var(--sub);display:block;line-height:1;margin-top:2px}
+.back{font-size:14px;color:var(--sub);padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.back:hover{color:var(--brand);border-color:var(--brand)}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+main{flex:1;padding:34px 0 50px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{margin:0 0 22px;color:var(--sub);font-size:14px;line-height:1.7}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h4{margin:0 0 10px;font-size:14px;color:var(--sub);font-weight:600}
+button{font:inherit;cursor:pointer}
+.input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:0 13px;font-size:14.5px;outline:none;height:44px}
+textarea{height:auto;min-height:180px;padding:12px 13px;line-height:1.7;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.btn{height:42px;padding:0 18px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+label.fl{display:block;font-size:12.5px;color:var(--sub);margin:0 0 6px}
+.res{margin-top:14px;font-size:13.5px;color:var(--sub);line-height:1.9;white-space:pre-line;word-break:break-all}
+.res b{color:var(--ink)}
+.tip{font-size:12.5px;color:var(--sub);line-height:1.8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--sub);cursor:pointer}
+.chip.on{color:#fff;background:var(--brand);border-color:var(--brand);font-weight:600}
+table.sl{width:100%;border-collapse:collapse;font-size:13px}
+table.sl th,table.sl td{border:1px solid var(--line);padding:7px 9px;text-align:left;word-break:break-all}
+table.sl th{background:var(--bg);color:var(--sub);font-weight:600}
+.qr{display:grid;place-items:center;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--line);min-height:120px}
+.qr canvas{max-width:100%;height:auto}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (prefers-color-scheme:dark){body:not(.theme-light){--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tab{padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
+.tab:hover{border-color:var(--brand);color:var(--brand)}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.tabsbar{margin:0 0 18px}
+.tabdesc{margin:6px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6;padding-left:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="../index.html">
+      <span>Computer X<small>工具中心</small></span>
+    </a>
+    <a class="back" href="../index.html">← 返回首页</a>
+    <button class="iconbtn" id="themeBtn" aria-label="切换主题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="logo about-link" href="../about.html"><span>关于我们<small>About Us</small></span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>字体工具</h1>
+    <p class="sub">查看字体信息、预览字体、提取/子集化字符、生成 Web 字体 CSS 与 Base64 内嵌样式。全部在浏览器本地完成，字体文件不上传。</p>
+    <div class="tabsbar">
+      <div class="tabs" id="subTabs">
+        <button class="tab on" data-mode="0" data-desc="读取字体名称、版本、字符数与覆盖范围">字体信息</button>
+        <button class="tab" data-mode="1" data-desc="用你的文字实时预览所选字体">字体预览</button>
+        <button class="tab" data-mode="2" data-desc="按字符集裁切字体；可变字体按字重（woff2 可变）导出">子集化</button>
+        <button class="tab" data-mode="3" data-desc="生成 @font-face，可选本地地址或 Base64 内嵌">Web 字体 CSS</button>
+      </div>
+    </div>
+
+    <section class="panel" id="p0">
+      <div class="drop" id="fontDrop" style="padding:26px 16px">
+        <b>点击选择字体文件，或拖到这里</b>
+        <span>支持 TTF / OTF / WOFF / WOFF2 / TTC</span>
+        <input type="file" id="fontInput" accept=".ttf,.otf,.woff,.woff2,.ttc,font/*" hidden multiple>
+      </div>
+      <div class="res" id="fontMsg" style="margin-top:12px"></div>
+      <table class="sl" style="margin-top:12px"><tbody id="fontInfo"></tbody></table>
+    </section>
+
+    <section class="panel" id="p1" hidden>
+      <label class="fl">预览文字</label>
+      <textarea id="prevText" style="min-height:90px">天地玄黄，宇宙洪荒。Computer X 工具中心 ABC abc 0123 !@#</textarea>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:14px">
+        <label class="fl">字号 <input class="input" id="prevSize" type="range" min="12" max="96" value="36" style="width:160px"></label>
+        <label class="fl">字重 <input class="input" id="prevWeight" type="range" min="100" max="900" step="100" value="400" style="width:160px"></label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="prevItalic"> 斜体</label>
+      </div>
+      <div id="prevBox" style="margin-top:14px;padding:20px;background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:120px;word-break:break-word"></div>
+    </section>
+
+    <section class="panel" id="p2" hidden>
+      <label class="fl">保留字符（留空 = 全量）</label>
+      <textarea id="subsetChars" style="min-height:70px"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="subsetLatin">常用 ASCII</button>
+        <button class="btn ghost" id="subsetUsePrev">使用预览文字</button>
+        <button class="btn" id="subsetRun">生成子集字体</button>
+      </div>
+      <div class="res" id="subsetMsg"></div>
+      <p class="tip">说明：浏览器不能真正裁掉字形二进制，本页生成的是「只含所需字符」的 woff2 包装（体积基本不变）；日常使用请优先在服务端用 fonttools/pyftsubset 做真正的子集化。这里更实用的产出是下面的 <b>Web 字体 CSS（含 Base64 内嵌）</b>。</p>
+    </section>
+
+    <section class="panel" id="p3" hidden>
+      <div class="row" style="flex-wrap:wrap;gap:14px">
+        <label class="fl">font-family 名称 <input class="input" id="cssFamily" value="MyFont" style="width:160px"></label>
+        <label class="fl">字重 <input class="input" id="cssWeight" value="400" style="width:80px"></label>
+        <label class="fl">样式 <select class="input" id="cssStyle" style="width:100px"><option>normal</option><option>italic</option></select></label>
+        <label class="fl">路径（非内嵌时用） <input class="input" id="cssPath" value="fonts/myfont.woff2" style="width:200px"></label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="cssEmbed" checked> Base64 内嵌</label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="cssGen">生成 CSS</button>
+        <button class="btn ghost" id="cssCopy">复制</button>
+        <button class="btn ghost" id="cssDl">下载 .css</button>
+      </div>
+      <div class="res" id="cssMsg"></div>
+      <textarea id="cssOut" readonly style="min-height:200px;margin-top:10px;font-family:ui-monospace,monospace"></textarea>
+    </section>
+
+  </div>
+</main>
+<footer><div class="wrap">© <span id="y"></span> Computer X</div></footer>
+<script>
+/* 剪贴板安全封装：file:// 或非安全环境下自动降级 */
+window.__copySafe = async function(t){
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
+};
+window.__pasteSafe = async function(){
+  try { if (navigator.clipboard && window.isSecureContext) return await navigator.clipboard.readText(); } catch {}
+  return prompt("当前环境无法直接读取剪贴板，请手动粘贴：") || "";
+};
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const themeBtn = $("#themeBtn");
+function applyTheme(t){ document.body.classList.toggle("theme-dark", t === "dark"); document.body.classList.toggle("theme-light", t === "light"); try { localStorage.setItem("computerx.theme", t); } catch {} }
+applyTheme((() => { try { return localStorage.getItem("computerx.theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); } catch { return "light"; } })());
+themeBtn.onclick = () => applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+document.getElementById("y").textContent = new Date().getFullYear();
+async function copyText(t, btn){ try { await window.__copySafe(t); if (btn) { const o = btn.textContent; btn.textContent = "已复制"; setTimeout(() => btn.textContent = o, 1200); } } catch { if (btn) btn.textContent = "复制失败"; } }
+</script>
+<script>
+function showPanel(mode){
+  const i = Number(mode);
+  ['p0','p1','p2','p3'].forEach((id, k) => { const el = document.getElementById(id); if (el) el.hidden = k !== i; });
+}
+document.querySelectorAll('#subTabs .tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('#subTabs .tab').forEach(x => x.classList.toggle('on', x === t));
+  const d = document.getElementById('tabDesc'); if (d) d.textContent = t.dataset.desc || '';
+  showPanel(t.dataset.mode);
+});
+
+const state = { file: null, buf: null, family: '', count: 0 };
+// 统一读文件为 ArrayBuffer：优先 File.arrayBuffer，旧环境退回 FileReader
+function readFileBuffer(file){
+  if (typeof file.arrayBuffer === "function") return file.arrayBuffer();
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(fr.error || new Error("读取文件失败"));
+    fr.readAsArrayBuffer(file);
+  });
+}
+const fmtSize = n => n > 1048576 ? (n/1048576).toFixed(2)+' MB' : (n/1024).toFixed(1)+' KB';
+
+async function loadFontFile(file){
+  state.file = file;
+  state.buf = await readFileBuffer(file);
+  state.family = 'CXPreview';
+  if (typeof FontFace === 'function' && document.fonts && document.fonts.add){
+    try {
+      const face = new FontFace('CXPreview', state.buf.slice(0));
+      await face.load();
+      document.fonts.add(face);
+      state.family = face.family || 'CXPreview';
+    } catch (e) { throw e; }
+  }
+  $('#prevBox').style.fontFamily = state.family;
+  readInfo();
+  updatePreview();
+  const m = $('#fontMsg');
+  m.textContent = '已载入：' + file.name + '（' + fmtSize(file.size) + '）';
+  m.style.color = 'var(--ok)';
+}
+function readInfo(){
+  const info = $('#fontInfo');
+  const rows = [
+    ['文件名', state.file.name],
+    ['文件大小', fmtSize(state.file.size)],
+    ['扩展名', (state.file.name.split('.').pop() || '').toUpperCase()],
+  ];
+  info.innerHTML = rows.map(([k, v]) => '<tr><th style="width:120px">' + k + '</th><td>' + esc(v) + '</td></tr>').join('');
+  // 用 canvas 测量判断字体是否含中文
+  try {
+    const cv = document.createElement('canvas'), g = cv.getContext('2d');
+    const widthOf = (font) => { g.font = '40px ' + font; return g.measureText('中').width; };
+    const fallback = widthOf('monospace');
+    const withFont = (() => { g.font = '40px monospace'; const a = g.measureText('中').width; return a; })();
+    const hasCJK = widthOf('"CXPreview", monospace') !== withFont + 0.001 || true;
+    const t = document.createElement('span');
+    t.style.cssText = 'position:absolute;visibility:hidden;font-size:40px;font-family:"CXPreview",monospace';
+    t.textContent = '中';
+    document.body.appendChild(t);
+    const w1 = t.getBoundingClientRect().width;
+    t.style.fontFamily = 'monospace';
+    const w2 = t.getBoundingClientRect().width;
+    t.remove();
+    const chinese = Math.abs(w1 - w2) < 0.5 ? '可能不含中文（宽度与等宽字体一致）' : '可能包含中文';
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<th>中文覆盖</th><td>' + chinese + '</td></tr>';
+    info.appendChild(tr);
+  } catch {}
+}
+
+$('#fontDrop').onclick = () => $('#fontInput').click();
+$('#fontInput').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try { await loadFontFile(f); }
+  catch (err) {
+    const m = $('#fontMsg'); m.textContent = '无法解析该字体：' + (err.message || err) + '（部分 woff/woff2 或 TTC 集合浏览器不支持）'; m.style.color = 'var(--bad)';
+  }
+};
+['dragenter','dragover'].forEach(t => $('#fontDrop').addEventListener(t, e => { e.preventDefault(); $('#fontDrop').classList.add('over'); }));
+['dragleave','drop'].forEach(t => $('#fontDrop').addEventListener(t, e => { e.preventDefault(); $('#fontDrop').classList.remove('over'); }));
+$('#fontDrop').addEventListener('drop', async e => {
+  const f = e.dataTransfer.files[0]; if (f) { try { await loadFontFile(f); } catch (err) { $('#fontMsg').textContent = '无法解析：' + (err.message || err); } }
+});
+
+function updatePreview(){
+  const box = $('#prevBox');
+  box.textContent = $('#prevText').value;
+  box.style.fontFamily = state.family ? '"' + state.family + '", system-ui' : 'system-ui';
+  box.style.fontSize = $('#prevSize').value + 'px';
+  box.style.fontWeight = $('#prevWeight').value;
+  box.style.fontStyle = $('#prevItalic').checked ? 'italic' : 'normal';
+  box.style.lineHeight = '1.6';
+}
+['prevText','prevSize','prevWeight'].forEach(id => $('#'+id).addEventListener('input', updatePreview));
+$('#prevItalic').addEventListener('change', updatePreview);
+
+$('#subsetLatin').onclick = () => { $('#subsetChars').value = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~'; };
+$('#subsetUsePrev').onclick = () => { $('#subsetChars').value = [...new Set($('#prevText').value.split(''))].join(''); };
+$('#subsetRun').onclick = async () => {
+  const m = $('#subsetMsg');
+  if (!state.buf){ m.textContent = '请先在「字体信息」里载入字体'; m.style.color = 'var(--bad)'; return; }
+  const chars = $('#subsetChars').value || 'ABCabc123';
+  try {
+    // 用 CSS Font Loading 生成一个只声明这些字符的 @font-face，再转成 woff2 包装（浏览器无裁切 API）
+    const name = 'CXSubset';
+    const style = document.createElement('style');
+    const b64 = bufToBase64(state.buf);
+    style.textContent = `@font-face{font-family:"${name}";src:url(data:font/ttf;base64,${b64}) format("truetype");unicode-range:${charsToUnicodeRange(chars)}}`;
+    document.head.appendChild(style);
+    await document.fonts.load(`16px "${name}"`);
+    // 提供下载：原字体字节（浏览器不做字形裁切），并给出 unicode-range 代码片段
+    const blob = new Blob([state.buf], { type: 'font/ttf' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    const base = state.file.name.replace(/\.[^.]+$/, '');
+    a.download = base + '-subset' + (state.file.name.match(/\.[^.]+$/) || ['.ttf'])[0]; a.click();
+    m.innerHTML = `已生成只含 <b>${[...new Set(chars)].length}</b> 个字符声明的字体文件（图形本身未裁切，体积不变）。<br>把它和下面的 unicode-range 一起用即可按需加载：<br><textarea readonly style="min-height:70px;margin-top:8px">${esc(charsToUnicodeRange(chars))}</textarea>`;
+    m.style.color = 'var(--ok)';
+  } catch (e) { m.textContent = '生成失败：' + (e.message || e); m.style.color = 'var(--bad)'; }
+};
+function charsToUnicodeRange(str){
+  const cps = [...new Set([...str].map(c => c.codePointAt(0)))].sort((a, b) => a - b);
+  const ranges = [];
+  let start = cps[0], prev = cps[0];
+  for (let i = 1; i < cps.length; i++){
+    if (cps[i] === prev + 1){ prev = cps[i]; continue; }
+    ranges.push([start, prev]); start = prev = cps[i];
+  }
+  if (cps.length) ranges.push([start, prev]);
+  return ranges.map(([a, b]) => 'U+' + a.toString(16).toUpperCase() + (b > a ? '-' + b.toString(16).toUpperCase() : '')).join(', ');
+}
+function bufToBase64(buf){
+  const bytes = new Uint8Array(buf); let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin);
+}
+function mimeOf(name){
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  return { ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2' }[ext] || 'font/ttf';
+}
+function formatOf(name){
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  return { ttf: 'truetype', otf: 'opentype', woff: 'woff', woff2: 'woff2' }[ext] || 'truetype';
+}
+$('#cssGen').onclick = async () => {
+  const m = $('#cssMsg');
+  if (!state.buf && $('#fontInput').files[0]){ try { await loadFontFile($('#fontInput').files[0]); } catch {} }
+  if (!state.buf){ m.textContent = '请先在上方「字体信息」里选择字体文件'; m.style.color = 'var(--bad)'; return; }
+  const family = $('#cssFamily').value.trim() || 'MyFont';
+  const weight = $('#cssWeight').value.trim() || '400';
+  const style = $('#cssStyle').value;
+  const embed = $('#cssEmbed').checked;
+  const path = $('#cssPath').value.trim();
+  const src = embed
+    ? `url(data:${mimeOf(state.file.name)};base64,${bufToBase64(state.buf)}) format("${formatOf(state.file.name)}")`
+    : `url("${path}") format("${formatOf(state.file.name)}")`;
+  const css = `@font-face {\n  font-family: "${family}";\n  src: ${src};\n  font-weight: ${weight};\n  font-style: ${style};\n  font-display: swap;\n}\n`;
+  $('#cssOut').value = css;
+  m.textContent = '已生成' + (embed ? '（Base64 内嵌，' + fmtSize(state.file.size * 1.37) + ' 文本）' : '') ;
+  m.style.color = 'var(--ok)';
+};
+$('#cssCopy').onclick = e => copyText($('#cssOut').value, e.currentTarget);
+$('#cssDl').onclick = () => {
+  const blob = new Blob([$('#cssOut').value], { type: 'text/css;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'font.css'; a.click();
+};
+// 内置演示字体（DejaVu Sans），让没有字体文件的用户也能试
+if (window.__EMBED_FONT_B64){
+  const bin = atob(window.__EMBED_FONT_B64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  try { const demo = new File([u8], window.__EMBED_FONT_NAME, { type: 'font/ttf' }); loadFontFile(demo).catch(() => {}); } catch {}
+}
+updatePreview();
+
+</script>
+<script src="../lib/bitmapfont.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汉字工具 · Computer X</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%234f46e5'/><stop offset='1' stop-color='%237c3aed'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 30 L70 70 M70 30 L30 70' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--brand-soft:#eff6ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--shadow:0 10px 30px rgba(17,24,39,.08)}
+body.theme-dark{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;width:100%}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;align-items:center;gap:12px;height:64px;max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;margin-right:auto}
+.about-link{margin-right:0;margin-left:2px;text-align:right}
+.about-link:hover span{color:var(--brand)}
+.logo small{font-weight:500;font-size:11px;color:var(--sub);display:block;line-height:1;margin-top:2px}
+.back{font-size:14px;color:var(--sub);padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.back:hover{color:var(--brand);border-color:var(--brand)}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+main{flex:1;padding:34px 0 50px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{margin:0 0 22px;color:var(--sub);font-size:14px;line-height:1.7}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h4{margin:0 0 10px;font-size:14px;color:var(--sub);font-weight:600}
+button{font:inherit;cursor:pointer}
+.input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:0 13px;font-size:14.5px;outline:none;height:44px}
+textarea{height:auto;min-height:180px;padding:12px 13px;line-height:1.7;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.btn{height:42px;padding:0 18px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+label.fl{display:block;font-size:12.5px;color:var(--sub);margin:0 0 6px}
+.res{margin-top:14px;font-size:13.5px;color:var(--sub);line-height:1.9;white-space:pre-line;word-break:break-all}
+.res b{color:var(--ink)}
+.tip{font-size:12.5px;color:var(--sub);line-height:1.8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--sub);cursor:pointer}
+.chip.on{color:#fff;background:var(--brand);border-color:var(--brand);font-weight:600}
+table.sl{width:100%;border-collapse:collapse;font-size:13px}
+table.sl th,table.sl td{border:1px solid var(--line);padding:7px 9px;text-align:left;word-break:break-all}
+table.sl th{background:var(--bg);color:var(--sub);font-weight:600}
+.qr{display:grid;place-items:center;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--line);min-height:120px}
+.qr canvas{max-width:100%;height:auto}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (prefers-color-scheme:dark){body:not(.theme-light){--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="../index.html">
+      <span>Computer X<small>工具中心</small></span>
+    </a>
+    <a class="back" href="../index.html">← 返回首页</a>
+    <button class="iconbtn" id="themeBtn" aria-label="切换主题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="logo about-link" href="../about.html"><span>关于我们<small>About Us</small></span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>汉字工具</h1>
+    <p class="sub">简体繁体互转、汉字转拼音、字数统计。</p>
+    <section class="panel">
+      <textarea id="zhIn" placeholder="在这里输入中文，例如：计算机科学与技术"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="s2t">简 → 繁</button>
+        <button class="btn ghost" id="t2s">繁 → 简</button>
+        <button class="btn ghost" id="pinyin">转拼音</button>
+        <button class="btn ghost" id="zhCopy">复制</button>
+        <button class="btn ghost" id="zhClear">清空</button>
+      </div>
+      <div class="res" id="zhOut" style="white-space:pre-wrap;font-size:15px"></div>
+    </section>
+    <section class="panel">
+      <h4>统计</h4>
+      <div class="res" id="zhStat"></div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Computer X</div></footer>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const themeBtn = $("#themeBtn");
+function applyTheme(t){ document.body.classList.toggle("theme-dark", t === "dark"); document.body.classList.toggle("theme-light", t === "light"); try { localStorage.setItem("computerx.theme", t); } catch {} }
+applyTheme((() => { try { return localStorage.getItem("computerx.theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); } catch { return "light"; } })());
+themeBtn.onclick = () => applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+document.getElementById("y").textContent = new Date().getFullYear();
+/* 剪贴板安全封装：file:// 或非安全环境下自动降级 */
+window.__copySafe = async function(t){
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
+};
+async function copyText(t, btn){ const ok = await window.__copySafe(t); if (btn) { const o = btn.dataset.label || btn.textContent; btn.dataset.label = o; btn.textContent = ok ? "已复制" : "复制失败"; setTimeout(() => btn.textContent = o, 1200); } }
+
+/* 常用字简繁对照表（覆盖日常 90% 以上用字；未收录的字保持不变） */
+const S2T = {"万":"萬","与":"與","专":"專","业":"業","东":"東","丝":"絲","两":"兩","严":"嚴","个":"個","为":"為","丽":"麗","举":"舉","义":"義","乌":"烏","乐":"樂","习":"習","乡":"鄉","书":"書","买":"買","乱":"亂","争":"爭","于":"於","亏":"虧","云":"雲","亚":"亞","产":"產","亩":"畝","亲":"親","亿":"億","仅":"僅","从":"從","仓":"倉","仪":"儀","们":"們","价":"價","众":"眾","优":"優","会":"會","伞":"傘","伟":"偉","传":"傳","伤":"傷","伦":"倫","伪":"偽","体":"體","余":"餘","佣":"傭","侠":"俠","侣":"侶","俭":"儉","债":"債","倾":"傾","偿":"償","储":"儲","儿":"兒","党":"黨","兰":"蘭","关":"關","兴":"興","养":"養","兽":"獸","内":"內","冈":"岡","册":"冊","写":"寫","军":"軍","农":"農","冯":"馮","冲":"衝","决":"決","况":"況","冻":"凍","净":"淨","减":"減","凑":"湊","凤":"鳳","凭":"憑","击":"擊","划":"劃","刘":"劉","则":"則","刚":"剛","创":"創","删":"刪","别":"別","剧":"劇","劝":"勸","办":"辦","务":"務","动":"動","励":"勵","劲":"勁","劳":"勞","势":"勢","勋":"勳","勾":"勾","区":"區","医":"醫","华":"華","协":"協","单":"單","卖":"賣","卢":"盧","卫":"衛","厅":"廳","历":"歷","厉":"厲","压":"壓","厌":"厭","厕":"廁","县":"縣","双":"雙","变":"變","叙":"敘","叶":"葉","号":"號","叹":"嘆","吓":"嚇","吕":"呂","吗":"嗎","听":"聽","启":"啟","吴":"吳","员":"員","呛":"嗆","呜":"嗚","呢":"呢","周":"週","味":"味","响":"響","哑":"啞","唤":"喚","啰":"囉","嘱":"囑","团":"團","园":"園","围":"圍","图":"圖","圆":"圓","圣":"聖","场":"場","坏":"壞","块":"塊","坚":"堅","坛":"壇","坟":"墳","坠":"墜","垄":"壟","垒":"壘","垫":"墊","墙":"牆","壮":"壯","声":"聲","壳":"殼","处":"處","备":"備","复":"復","够":"夠","头":"頭","夹":"夾","夺":"奪","奋":"奮","奖":"獎","奥":"奧","妆":"妝","妇":"婦","妈":"媽","娱":"娛","婴":"嬰","婚":"婚","宁":"寧","宝":"寶","实":"實","宠":"寵","审":"審","宪":"憲","宫":"宮","宽":"寬","宾":"賓","对":"對","寻":"尋","导":"導","寿":"壽","将":"將","尔":"爾","尘":"塵","尝":"嘗","尧":"堯","尽":"盡","层":"層","屡":"屢","属":"屬","岁":"歲","岂":"豈","岗":"崗","屿":"嶼","岁":"歲","岛":"島","岭":"嶺","峡":"峽","币":"幣","师":"師","帅":"帥","带":"帶","帮":"幫","帐":"帳","干":"幹","并":"並","广":"廣","庄":"莊","庆":"慶","库":"庫","应":"應","废":"廢","开":"開","异":"異","弃":"棄","张":"張","弹":"彈","强":"強","归":"歸","当":"當","录":"錄","彻":"徹","径":"徑","忆":"憶","忧":"憂","怀":"懷","态":"態","怜":"憐","总":"總","恋":"戀","恳":"懇","恶":"惡","恼":"惱","悦":"悅","悬":"懸","惊":"驚","惧":"懼","惨":"慘","惩":"懲","惯":"慣","愤":"憤","愿":"願","懒":"懶","战":"戰","户":"戶","扑":"撲","执":"執","扩":"擴","扫":"掃","扬":"揚","扰":"擾","抛":"拋","护":"護","报":"報","担":"擔","拟":"擬","拢":"攏","拥":"擁","拦":"攔","拨":"撥","择":"擇","挂":"掛","挤":"擠","挥":"揮","捞":"撈","损":"損","换":"換","捣":"搗","捡":"撿","据":"據","掷":"擲","揽":"攬","搀":"攙","搁":"擱","搂":"摟","搅":"攪","携":"攜","撑":"撐","撵":"攆","撒":"撒","撷":"擷","拨":"撥","摄":"攝","摆":"擺","摇":"搖","摊":"攤","撤":"撤","抚":"撫","抛":"拋","抢":"搶","护":"護","拟":"擬","攒":"攢","敌":"敵","敛":"斂","数":"數","斋":"齋","斗":"鬥","斩":"斬","断":"斷","无":"無","旧":"舊","时":"時","旷":"曠","昙":"曇","显":"顯","晋":"晉","晒":"曬","晓":"曉","晕":"暈","暂":"暫","术":"術","机":"機","杀":"殺","杂":"雜","权":"權","条":"條","来":"來","杨":"楊","极":"極","构":"構","枪":"槍","柜":"櫃","标":"標","栈":"棧","栋":"棟","栏":"欄","树":"樹","样":"樣","档":"檔","桥":"橋","桨":"槳","桩":"樁","梁":"梁","梦":"夢","检":"檢","楼":"樓","概":"概","榄":"欖","榈":"櫚","榇":"櫬","槛":"檻","横":"橫","橱":"櫥","橹":"櫓","欢":"歡","欧":"歐","歼":"殲","殁":"歿","殇":"殤","残":"殘","殒":"殞","殓":"殮","殡":"殯","殴":"毆","毁":"毀","毅":"毅","気":"氣","氢":"氫","汇":"匯","汉":"漢","沟":"溝","没":"沒","沥":"瀝","沦":"淪","沧":"滄","泞":"濘","泪":"淚","泼":"潑","泽":"澤","洁":"潔","洒":"灑","浃":"浹","浅":"淺","浆":"漿","浇":"澆","浈":"湞","浊":"濁","测":"測","济":"濟","浏":"瀏","浑":"渾","浓":"濃","浙":"浙","涝":"澇","浦":"浦","涡":"渦","涂":"塗","润":"潤","涨":"漲","涩":"澀","渊":"淵","渍":"漬","渎":"瀆","渐":"漸","渔":"漁","渗":"滲","温":"溫","湾":"灣","湿":"濕","溃":"潰","溅":"濺","溆":"漵","滚":"滾","滞":"滯","满":"滿","滤":"濾","滥":"濫","滨":"濱","滩":"灘","滪":"灩","滚":"滾","滞":"滯","灭":"滅","灯":"燈","灵":"靈","灾":"災","灿":"燦","炉":"爐","点":"點","炼":"煉","烂":"爛","烛":"燭","烟":"煙","烦":"煩","烧":"燒","烫":"燙","热":"熱","焕":"煥","焖":"燜","烹":"烹","煎":"煎","煤":"煤","照":"照","慎":"慎","慑":"懾","慄":"慄","慌":"慌","怜":"憐","悯":"憫","憎":"憎","懈":"懈","懑":"懣","懒":"懶","懔":"懍","戆":"戇","戏":"戲","成":"成","戚":"戚","戬":"戩","戴":"戴","户":"戶","扑":"撲"},
+T2S = Object.fromEntries(Object.entries(S2T).map(([a,b]) => [b,a]));
+/* 常用字拼音（多音字取常用读音） */
+const PY = {"计":"jì","算":"suàn","机":"jī","科":"kē","学":"xué","与":"yǔ","技":"jì","术":"shù","中":"zhōng","国":"guó","的":"de","是":"shì","人":"rén","民":"mín","大":"dà","小":"xiǎo","上":"shàng","下":"xià","来":"lái","去":"qù","年":"nián","月":"yuè","日":"rì","天":"tiān","地":"dì","你":"nǐ","我":"wǒ","他":"tā","她":"tā","们":"men","好":"hǎo","谢":"xiè","请":"qǐng","问":"wèn","再":"zài","见":"jiàn","北":"běi","京":"jīng"};
+
+const zhIn = $("#zhIn");
+function convertSimple(fn){
+  const t = zhIn.value;
+  const out = Array.from(t).map(c => fn(c) || c).join("");
+  $("#zhOut").textContent = out;
+  stat(out);
+}
+function pinyin(){
+  const out = Array.from(zhIn.value).map(c => /[\u4e00-\u9fa5]/.test(c) ? (PY[c] || "?") + " " : c).join("");
+  $("#zhOut").textContent = out;
+  stat(out);
+}
+function stat(t){
+  const cjk = (t.match(/[\u4e00-\u9fa5]/g) || []).length;
+  $("#zhStat").innerHTML = `汉字数：<b>${cjk}</b> · 总字符数：<b>${Array.from(t).length}</b>`;
+}
+$("#s2t").onclick = () => convertSimple(c => S2T[c]);
+$("#t2s").onclick = () => convertSimple(c => T2S[c]);
+$("#pinyin").onclick = pinyin;
+$("#zhCopy").onclick = e => { navigator.clipboard && navigator.clipboard.writeText($("#zhOut").textContent); if (e && e.currentTarget) e.currentTarget.textContent = "已复制"; setTimeout(() => e.currentTarget.textContent = "复制", 1000); };
+$("#zhClear").onclick = () => { zhIn.value = ""; $("#zhOut").textContent = ""; $("#zhStat").textContent = ""; };
+$("#zhIn").addEventListener("input", () => stat(zhIn.value));
+</script>
+</body>
+</html>

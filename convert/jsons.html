@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON 转代码 · Computer X</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%234f46e5'/><stop offset='1' stop-color='%237c3aed'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 30 L70 70 M70 30 L30 70' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--brand-soft:#eff6ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--shadow:0 10px 30px rgba(17,24,39,.08)}
+body.theme-dark{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;width:100%}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;align-items:center;gap:12px;height:64px;max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;margin-right:auto}
+.about-link{margin-right:0;margin-left:2px;text-align:right}
+.about-link:hover span{color:var(--brand)}
+.logo small{font-weight:500;font-size:11px;color:var(--sub);display:block;line-height:1;margin-top:2px}
+.back{font-size:14px;color:var(--sub);padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.back:hover{color:var(--brand);border-color:var(--brand)}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+main{flex:1;padding:34px 0 50px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{margin:0 0 22px;color:var(--sub);font-size:14px;line-height:1.7}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h4{margin:0 0 10px;font-size:14px;color:var(--sub);font-weight:600}
+button{font:inherit;cursor:pointer}
+.input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:0 13px;font-size:14.5px;outline:none;height:44px}
+textarea{height:auto;min-height:180px;padding:12px 13px;line-height:1.7;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.btn{height:42px;padding:0 18px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+label.fl{display:block;font-size:12.5px;color:var(--sub);margin:0 0 6px}
+.res{margin-top:14px;font-size:13.5px;color:var(--sub);line-height:1.9;white-space:pre-line;word-break:break-all}
+.res b{color:var(--ink)}
+.tip{font-size:12.5px;color:var(--sub);line-height:1.8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--sub);cursor:pointer}
+.chip.on{color:#fff;background:var(--brand);border-color:var(--brand);font-weight:600}
+table.sl{width:100%;border-collapse:collapse;font-size:13px}
+table.sl th,table.sl td{border:1px solid var(--line);padding:7px 9px;text-align:left;word-break:break-all}
+table.sl th{background:var(--bg);color:var(--sub);font-weight:600}
+.qr{display:grid;place-items:center;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--line);min-height:120px}
+.qr canvas{max-width:100%;height:auto}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (prefers-color-scheme:dark){body:not(.theme-light){--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="../index.html">
+      <span>Computer X<small>工具中心</small></span>
+    </a>
+    <a class="back" href="../index.html">← 返回首页</a>
+    <button class="iconbtn" id="themeBtn" aria-label="切换主题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="logo about-link" href="../about.html"><span>关于我们<small>About Us</small></span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>JSON 转代码</h1>
+    <p class="sub">把 JSON 自动生成各种语言的类型定义：TypeScript、Go、Java、Python、C#、Kotlin、Swift、Rust、PHP、Dart、SQL 建表语句、JSON Schema，以及 HTML 表格。</p>
+    <p class="tip" style="margin:0 0 14px">整理代码排版或压缩？<a href="codefmt.html" style="color:var(--brand);font-weight:600">打开代码格式化 →</a></p>
+    <section class="panel">
+      <label class="fl">JSON 输入</label>
+      <textarea id="jsIn" placeholder='粘贴 JSON，例如 {"name":"Tom","age":18,"tags":["a"]}'></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="jsGen">生成代码</button>
+        <button class="btn ghost" id="jsCopy">复制结果</button>
+      </div>
+      <h4 style="margin-top:16px">目标语言 / 格式</h4>
+      <div class="chips" id="targets"></div>
+      <div id="sqlOpts" style="margin-top:6px" hidden>
+        <div class="row">
+          <label class="fl" style="margin:0">表名 <input class="input" id="sqlTable" value="my_table" style="width:160px"></label>
+          <label class="fl" style="margin:0"><input type="checkbox" id="sqlId" checked> 自增主键 id</label>
+          <label class="fl" style="margin:0"><input type="checkbox" id="sqlIfNotExists" checked> IF NOT EXISTS</label>
+        </div>
+      </div>
+      <div class="res" id="jsMsg"></div>
+    </section>
+    <section class="panel">
+      <h4>生成结果</h4>
+      <textarea id="jsOut" readonly style="min-height:260px"></textarea>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Computer X</div></footer>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const themeBtn = $("#themeBtn");
+function applyTheme(t){ document.body.classList.toggle("theme-dark", t === "dark"); document.body.classList.toggle("theme-light", t === "light"); try { localStorage.setItem("computerx.theme", t); } catch {} }
+applyTheme((() => { try { return localStorage.getItem("computerx.theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); } catch { return "light"; } })());
+themeBtn.onclick = () => applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+document.getElementById("y").textContent = new Date().getFullYear();
+/* 剪贴板安全封装：file:// 或非安全环境下自动降级 */
+window.__copySafe = async function(t){
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
+};
+async function copyText(t, btn){ const ok = await window.__copySafe(t); if (btn) { const o = btn.dataset.label || btn.textContent; btn.dataset.label = o; btn.textContent = ok ? "已复制" : "复制失败"; setTimeout(() => btn.textContent = o, 1200); } }
+
+function parse(){
+  const t = $("#jsIn").value.trim();
+  if (!t) throw new Error("请先输入 JSON");
+  return JSON.parse(t.replace(/,\s*([}\]])/g, "$1"));
+}
+function title(s){ return s.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]+(.)/g, (_, c) => c.toUpperCase()).replace(/^./, c => c.toUpperCase()); }
+function typeOf(v){
+  if (v === null) return "null";
+  if (Array.isArray(v)) return "array";
+  return typeof v;
+}
+/* TypeScript */
+function tsGen(root){
+  const lines = []; const seen = new Map();
+  function walk(name, v, indent){
+    if (Array.isArray(v)){ const item = v[0]; return item && typeof item === "object" ? title(name) + "Item" : tsPrim(item); }
+    if (v && typeof v === "object"){ if (!seen.has(name)){ seen.set(name, true); lines.push(`export interface ${title(name)} {`); Object.entries(v).forEach(([k, x]) => lines.push(`  ${JSON.stringify(k)}: ${walk(k, x, indent) + ";"}`.replace(/"/g, k.match(/^[A-Za-z_$][\w$]*$/) ? "" : '"'))); lines.push("}"); } return title(name); }
+    return tsPrim(v);
+  }
+  Object.entries(root).forEach(([k, v]) => lines.unshift(`${JSON.stringify(k)}: ${walk(k, v, 0)};`));
+  if (root && typeof root === "object" && !Array.isArray(root)) return `export interface Root {\n${lines.filter(l => l.startsWith('"') || l.startsWith('"')).join("\n").replace(/^"(\w+)"/gm, "$1")}\n}\n\n` + lines.filter(l => l.startsWith("export")).join("\n\n");
+  return "// 顶层不是对象\n" + lines.join("\n");
+}
+function tsPrim(v){ if (v === null) return "null"; if (typeof v === "number") return "number"; if (typeof v === "boolean") return "boolean"; if (typeof v === "string") return "string"; return "any"; }
+/* Go */
+function goGen(v){
+  const structs = [];
+  function g(o, name){
+    const fields = Object.entries(o).map(([k, x]) => {
+      let t;
+      if (Array.isArray(x)) t = "[]" + (x[0] && typeof x[0] === "object" ? g(x[0], title(name + "_" + k)) : goPrim(x[0]));
+      else if (x && typeof x === "object") t = g(x, title(name + "_" + k));
+      else t = goPrim(x);
+      return `\t${title(k)} ${t} ${'`json:"' + k + '"`'}`;
+    });
+    structs.push(`type ${title(name)} struct {\n${fields.join("\n")}\n}`);
+    return title(name);
+  }
+  g(v, "Root");
+  return structs.reverse().join("\n\n");
+}
+function goPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "int64" : "float64"; if (typeof v === "boolean") return "bool"; if (typeof v === "string") return "string"; return "interface{}"; }
+/* Java */
+function javaGen(v){
+  const classes = [];
+  function j(o, name){
+    const fields = Object.entries(o).map(([k, x]) => {
+      let t = "Object";
+      if (Array.isArray(x)) t = "List<" + (x[0] && typeof x[0] === "object" ? j(x[0], title(name + "_" + k) + "Item") : javaPrim(x[0])) + ">";
+      else if (x && typeof x === "object") t = j(x, title(name + "_" + k));
+      else t = javaPrim(x);
+      return `    private ${t} ${k};`;
+    });
+    classes.push(`public class ${title(name)} {\n${fields.join("\n")}\n}`);
+    return title(name);
+  }
+  j(v, "Root");
+  return "import java.util.List;\n\n" + classes.reverse().join("\n\n");
+}
+function javaPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "Long" : "Double"; if (typeof v === "boolean") return "Boolean"; if (typeof v === "string") return "String"; return "Object"; }
+/* Python dataclass */
+function pyGen(v){
+  const out = ["from dataclasses import dataclass", "from typing import Any, List, Optional", ""];
+  function py(o, name, indent){
+    const pad = "    ".repeat(indent + 1);
+    const fields = Object.entries(o).map(([k, x]) => {
+      let t = "Any";
+      if (Array.isArray(x)) t = "List[" + (x[0] && typeof x[0] === "object" ? py(x[0], title(name + "_" + k) + "Item", indent) : pyPrim(x[0])) + "]";
+      else if (x && typeof x === "object") t = py(x, title(name + "_" + k), indent);
+      else t = pyPrim(x);
+      return `${pad}${k}: ${t} = None`;
+    });
+    const cls = `@dataclass\nclass ${title(name)}:\n${fields.join("\n")}`;
+    out.splice(3, 0, cls + "\n");
+    return title(name);
+  }
+  py(v, "Root", 0);
+  return out.join("\n");
+}
+function pyPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "int" : "float"; if (typeof v === "boolean") return "bool"; if (typeof v === "string") return "str"; return "Any"; }
+/* JSON Schema */
+function schemaOf(v){
+  if (v === null) return { type: "null" };
+  if (Array.isArray(v)) return { type: "array", items: v.length ? schemaOf(v[0]) : {} };
+  if (typeof v === "object") return { type: "object", properties: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, schemaOf(x)])), required: Object.keys(v) };
+  if (typeof v === "number") return { type: Number.isInteger(v) ? "integer" : "number" };
+  return { type: typeof v };
+}
+
+/* ---------- 更多语言的生成器 ---------- */
+function sample(v){
+  // 从数组取第一项作为结构样本；返回 {v, isArray}
+  return v;
+}
+function walkObject(obj, fn){
+  // 递归收集所有对象类型（用于 C# 等需要类文件的语言）
+  const seen = [];
+  (function rec(o, name){
+    if (Array.isArray(o)){ if (o[0] && typeof o[0] === "object") rec(o[0], name + "Item"); return; }
+    if (!o || typeof o !== "object") return;
+    seen.push([name, o]);
+    Object.entries(o).forEach(([k, x]) => { if (x && typeof x === "object") rec(x, title(name + "_" + k)); });
+  })(obj, "Root");
+  return seen;
+}
+/* C# */
+function csGen(v){
+  const types = [];
+  walkObject(v, (n, o) => {
+    const props = Object.entries(o).map(([k, x]) => {
+      let t;
+      if (Array.isArray(x)) t = "List<" + (x[0] && typeof x[0] === "object" ? title(n + "_" + k) + "Item" : csPrim(x[0])) + ">";
+      else if (x && typeof x === "object") t = title(n + "_" + k);
+      else t = csPrim(x);
+      return `    public ${t} ${title(k)} { get; set; }`;
+    });
+    types.push(`public class ${title(n)}\n{\n${props.join("\n")}\n}`);
+  });
+  return "using System;\nusing System.Collections.Generic;\n\nnamespace Model\n{\n" + types.map(t => "    " + t.replace(/\n/g, "\n    ")).join("\n\n") + "\n}";
+}
+function csPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "long" : "double"; if (typeof v === "boolean") return "bool"; if (typeof v === "string") return "string"; return "object"; }
+/* Kotlin */
+function ktGen(v){
+  const types = walkObject(v, () => {});
+  const pools = [];
+  walkObject(v, (n, o) => {
+    const props = Object.entries(o).map(([k, x]) => {
+      let t;
+      if (Array.isArray(x)) t = "List<" + (x[0] && typeof x[0] === "object" ? title(n + "_" + k) + "Item" : ktPrim(x[0])) + ">";
+      else if (x && typeof x === "object") t = title(n + "_" + k);
+      else t = ktPrim(x);
+      return `    val ${k}: ${t}? = null`;
+    });
+    pools.push(`data class ${title(n)}(\n${props.join(",\n")}\n)`);
+  });
+  return pools.reverse().join("\n\n");
+}
+function ktPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "Long" : "Double"; if (typeof v === "boolean") return "Boolean"; if (typeof v === "string") return "String"; return "Any"; }
+/* Swift */
+function swiftGen(v){
+  const pools = [];
+  walkObject(v, (n, o) => {
+    const props = Object.entries(o).map(([k, x]) => {
+      let t;
+      if (Array.isArray(x)) t = "[" + (x[0] && typeof x[0] === "object" ? title(n + "_" + k) + "Item" : swiftPrim(x[0])) + "]";
+      else if (x && typeof x === "object") t = title(n + "_" + k);
+      else t = swiftPrim(x);
+      return `    let ${k}: ${t}`;
+    });
+    pools.push(`struct ${title(n)}: Codable {\n${props.join("\n")}\n}`);
+  });
+  return pools.reverse().join("\n\n");
+}
+function swiftPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "Int" : "Double"; if (typeof v === "boolean") return "Bool"; if (typeof v === "string") return "String"; return "AnyCodable"; }
+/* Rust */
+function rsGen(v){
+  const pools = [];
+  walkObject(v, (n, o) => {
+    const props = Object.entries(o).map(([k, x]) => {
+      let t;
+      if (Array.isArray(x)) t = "Vec<" + (x[0] && typeof x[0] === "object" ? title(n + "_" + k) + "Item" : rsPrim(x[0])) + ">";
+      else if (x && typeof x === "object") t = title(n + "_" + k);
+      else t = rsPrim(x);
+      return `    pub ${snake(k)}: ${t},`;
+    });
+    pools.push(`#[derive(Debug, Clone, Serialize, Deserialize)]\npub struct ${title(n)} {\n${props.join("\n")}\n}`);
+  });
+  return "use serde::{Deserialize, Serialize};\n\n" + pools.reverse().join("\n\n");
+}
+function rsPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "i64" : "f64"; if (typeof v === "boolean") return "bool"; if (typeof v === "string") return "String"; return "serde_json::Value"; }
+function snake(s){ return s.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[\s-]+/g, "_").toLowerCase(); }
+/* PHP */
+function phpGen(v){
+  const pools = [];
+  walkObject(v, (n, o) => {
+    const props = Object.entries(o).map(([k, x]) => {
+      let t;
+      if (Array.isArray(x)) t = "array";
+      else if (x && typeof x === "object") t = title(n + "_" + k);
+      else t = phpPrim(x);
+      return `    public ${t} $${k.replace(/[^\w]/g, "_")} = null;`;
+    });
+    pools.push(`class ${title(n)}\n{\n${props.join("\n")}\n}`);
+  });
+  return "<?php\n\n" + pools.reverse().join("\n\n");
+}
+function phpPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "int" : "float"; if (typeof v === "boolean") return "bool"; if (typeof v === "string") return "string"; return "mixed"; }
+/* Dart */
+function dartGen(v){
+  const pools = [];
+  walkObject(v, (n, o) => {
+    const props = Object.entries(o).map(([k, x]) => {
+      let t;
+      if (Array.isArray(x)) t = "List<" + (x[0] && typeof x[0] === "object" ? title(n + "_" + k) + "Item" : dartPrim(x[0])) + ">";
+      else if (x && typeof x === "object") t = title(n + "_" + k);
+      else t = dartPrim(x);
+      return `  final ${t}? ${k};`;
+    });
+    const names = Object.keys(o).join(", ");
+    pools.push(`class ${title(n)} {\n${props.join("\n")}\n\n  ${title(n)}({${Object.keys(o).map(k => "this." + k).join(", ")}});\n}`);
+  });
+  return pools.reverse().join("\n\n");
+}
+function dartPrim(v){ if (typeof v === "number") return Number.isInteger(v) ? "int" : "double"; if (typeof v === "boolean") return "bool"; if (typeof v === "string") return "String"; return "dynamic"; }
+/* MySQL 建表语句 */
+function sqlGen(v, table, autoId, ifNotExists){
+  // 支持对象或数组（取第一项）
+  let obj = Array.isArray(v) ? v[0] : v;
+  if (!obj || typeof obj !== "object") throw new Error("需要一个对象（或对象数组）");
+  const cols = Object.entries(obj).map(([k, x]) => {
+    let t = "VARCHAR(255)";
+    if (typeof x === "number") t = Number.isInteger(x) ? "BIGINT" : "DECIMAL(20,6)";
+    else if (typeof x === "boolean") t = "TINYINT(1)";
+    else if (x === null) t = "VARCHAR(255)";
+    else if (Array.isArray(x) || (x && typeof x === "object")) t = "JSON";
+    return `  \`${k}\` ${t} DEFAULT NULL COMMENT ''`;
+  });
+  if (autoId) cols.unshift("  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT");
+  const lines = [
+    `CREATE TABLE ${ifNotExists ? "IF NOT EXISTS " : ""}\`${table}\` (`,
+    cols.join(",\n"),
+    autoId ? "  PRIMARY KEY (`id`)" : "",
+    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
+  ].filter(Boolean);
+  return lines.join("\n") + "\n\n-- 数组示例共 " + (Array.isArray(v) ? v.length : 1) + " 条，字段取自第一项";
+}
+/* HTML 表格 */
+function tableGen(v){
+  const rows = Array.isArray(v) ? v : [v];
+  if (!rows.length) return "<table></table>";
+  if (rows.some(r => !r || typeof r !== "object")) throw new Error("HTML 表格需要一个对象或对象数组");
+  const keys = [...new Set(rows.flatMap(r => Object.keys(r)))];
+  const cell = x => {
+    if (x === undefined || x === null) return "";
+    if (typeof x === "object") return JSON.stringify(x);
+    return String(x).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  };
+  return `<table border="1" cellspacing="0" cellpadding="6">\n  <thead>\n    <tr>${keys.map(k => `<th>${k}</th>`).join("")}</tr>\n  </thead>\n  <tbody>\n` +
+    rows.map(r => `    <tr>${keys.map(k => `<td>${cell(r[k])}</td>`).join("")}</tr>`).join("\n") +
+    `\n  </tbody>\n</table>`;
+}
+
+/* ---------- 目标一览 ---------- */
+const TARGETS = [
+  { id: "ts", name: "TypeScript", gen: v => tsGen(v) },
+  { id: "go", name: "Go", gen: v => goGen(v) },
+  { id: "java", name: "Java", gen: v => javaGen(v) },
+  { id: "py", name: "Python", gen: v => pyGen(v) },
+  { id: "cs", name: "C#", gen: v => csGen(v) },
+  { id: "kt", name: "Kotlin", gen: v => ktGen(v) },
+  { id: "swift", name: "Swift", gen: v => swiftGen(v) },
+  { id: "rs", name: "Rust", gen: v => rsGen(v) },
+  { id: "php", name: "PHP", gen: v => phpGen(v) },
+  { id: "dart", name: "Dart", gen: v => dartGen(v) },
+  { id: "sql", name: "MySQL 建表", gen: v => sqlGen(v, $("#sqlTable").value || "my_table", $("#sqlId").checked, $("#sqlIfNotExists").checked) },
+  { id: "schema", name: "JSON Schema", gen: v => JSON.stringify({ "$schema": "https://json-schema.org/draft/2020-12/schema", ...schemaOf(v) }, null, 2) },
+  { id: "table", name: "HTML 表格", gen: v => tableGen(v) }
+];
+let target = "ts";
+$("#targets").innerHTML = TARGETS.map(t => `<button class="chip ${t.id === target ? "on" : ""}" data-t="${t.id}">${t.name}</button>`).join("");
+$$("#targets .chip").forEach(c => c.onclick = () => {
+  target = c.dataset.t;
+  $$("#targets .chip").forEach(x => x.classList.toggle("on", x === c));
+  $("#sqlOpts").hidden = target !== "sql";
+  gen();
+});
+function gen(){
+  const t = TARGETS.find(x => x.id === target);
+  try {
+    $("#jsOut").value = t.gen(parse());
+    $("#jsMsg").textContent = "已生成 " + t.name;
+    $("#jsMsg").style.color = "";
+  } catch (e) {
+    $("#jsOut").value = "";
+    $("#jsMsg").textContent = "失败：" + (e.message || e);
+    $("#jsMsg").style.color = "var(--bad)";
+  }
+}
+$("#jsGen").onclick = gen;
+$("#jsIn").addEventListener("input", () => { if ($("#jsIn").value.trim()) gen(); });
+[$("#sqlTable"), $("#sqlId"), $("#sqlIfNotExists")].forEach(el => el.addEventListener("input", gen));
+$("#jsCopy").onclick = e => copyText($("#jsOut").value, e.currentTarget);
+$("#jsIn").value = '{"id":1,"name":"Tom","active":true,"tags":["a","b"],"profile":{"age":18,"city":"Shanghai"}}';
+</script>
+</body>
+</html>

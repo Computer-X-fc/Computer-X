@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图片工具 · Computer X</title>
+<meta name="description" content="图片格式转换：PNG / JPG / WebP / AVIF / GIF / BMP / ICO / TIFF 等，支持批量、缩放、质量、背景色。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563eb'/><stop offset='1' stop-color='%231d4ed8'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 30 L70 70 M70 30 L30 70' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--brand-soft:#eff6ff;--ok:#16a34a;--warn:#d97706;--shadow:0 10px 30px rgba(17,24,39,.08)}
+body.theme-dark{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;align-items:center;gap:12px;height:64px;max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;margin-right:auto}
+.about-link{margin-right:0;margin-left:2px;text-align:right}
+.about-link:hover span{color:var(--brand)}
+.logo small{font-weight:500;font-size:11px;color:var(--sub);display:block;line-height:1;margin-top:2px}
+.back{font-size:14px;color:var(--sub);padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.back:hover{color:var(--brand);border-color:var(--brand)}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+main{flex:1;padding:34px 0 50px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{margin:0 0 22px;color:var(--sub);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h4{margin:0 0 10px;font-size:14px;color:var(--sub);font-weight:600}
+button{font:inherit;cursor:pointer}
+.btn{height:42px;padding:0 18px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* 拖放区 */
+.drop{border:2px dashed var(--line);border-radius:18px;padding:36px 20px;text-align:center;background:var(--panel);transition:.2s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+.drop .di{width:64px;height:64px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+body.theme-dark .drop .di{background:#1e293b}
+.drop b{display:block;font-size:16px;margin-bottom:4px}
+.drop span{font-size:13px;color:var(--sub)}
+/* 格式网格 */
+.fmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.fmt{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;transition:.15s}
+.fmt:hover{border-color:var(--brand)}
+.fmt.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.fmt b{font-size:13.5px}
+.fmt span{font-size:11px;color:var(--sub);line-height:1.35}
+.fmt.on span{color:var(--brand)}
+.fmt.na{opacity:.42;cursor:not-allowed}
+/* 选项 */
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 18px}
+.opt label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:5px}
+.opt input[type=range]{width:100%;accent-color:var(--brand)}
+.opt input[type=number],.opt input[type=color],.opt select{height:36px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:0 9px;width:100%;outline:none}
+.opt input[type=color]{padding:2px}
+.opt .val{font-size:12px;color:var(--ink);font-weight:600;float:right}
+/* 列表 */
+#list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+.thumb{width:56px;height:56px;border-radius:9px;flex:none;background:repeating-conic-gradient(#d1d5db 0 25%,#fff 0 50%) 50%/16px 16px;display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.meta{flex:1;min-width:0;font-size:13px}
+.meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{color:var(--sub);font-size:12px}
+.st{font-size:12px;white-space:nowrap}
+.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}
+.st-bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:5px;width:160px;max-width:100%}
+.st-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .2s}
+.tb{padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font-size:12px;flex:none}
+.tb:hover{color:var(--brand);border-color:var(--brand)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tip{font-size:12.5px;color:var(--sub);line-height:1.8}
+.tip code{font-family:ui-monospace,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (max-width:640px){.drop{padding:26px 14px}.item{gap:8px}.thumb{width:44px;height:44px}}
+@media (prefers-color-scheme:dark){body:not(.theme-light){--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tab{padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
+.tab:hover{border-color:var(--brand);color:var(--brand)}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.tabsbar{margin:0 0 18px}
+.tabdesc{margin:6px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6;padding-left:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <a class="logo" href="../index.html">
+      <span>Computer X<small>工具中心</small></span>
+    </a>
+    <a class="back" href="../index.html">← 返回首页</a>
+    <button class="iconbtn" id="themeBtn" aria-label="切换主题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="logo about-link" href="../about.html"><span>关于我们<small>About Us</small></span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>图片工具</h1>
+    <p class="sub">格式转换（PNG/JPG/WebP/AVIF/GIF/BMP/ICO/TIFF/HEIC/SVG，批量、缩放、质量）；图片转 PDF（多图合并成一份 PDF，可选纸张/边距/方向）；PDF 提取文字与页面图。</p>
+
+    <p class="tip" style="margin-bottom:12px">转换中心：<a href="units.html" style="color:var(--brand);font-weight:600">单位换算</a> · <a href="documents.html" style="color:var(--brand);font-weight:600">文档转换</a> · <a href="videos.html" style="color:var(--brand);font-weight:600">视频转换</a> · <a href="audios.html" style="color:var(--brand);font-weight:600">音频转换</a></p>
+
+    <div class="tabsbar">
+      <div class="tabs" id="subTabs">
+      <button class="tab on" data-mode="0" data-title="图片格式转换" data-desc="批量转 PNG/JPG/WebP/AVIF/ICO/TIFF">格式转换</button>
+      <button class="tab" data-mode="1" data-title="图片转 PDF" data-desc="多张图片合并为一份 PDF">图片 → PDF</button>
+      <button class="tab" data-mode="2" data-title="PDF 提取" data-desc="提取 PDF 里的文字与页面信息">PDF 提取</button>
+      </div>
+      <div class="tabdesc" id="tabDesc">批量转 PNG/JPG/WebP/AVIF/ICO/TIFF</div>
+    </div>
+
+    <section id="convPanel">
+    <div class="drop" id="drop">
+      <div class="di"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+      <b>点击选择图片，或把图片拖到这里</b>
+      <span>支持多选、批量转换 · PNG / JPG / WebP / GIF / BMP / ICO / TIFF / AVIF / HEIC* / SVG*</span>
+      <input type="file" id="fileInput" accept="image/*,.svg,.tif,.tiff,.heic,.heif,.ico,.avif,.psd" multiple hidden>
+    </div>
+
+    <section class="panel" style="margin-top:16px">
+      <h4>目标格式</h4>
+      <div class="fmt-grid" id="fmtGrid"></div>
+      <p class="tip" id="fmtTip" style="margin:10px 0 0">灰掉的格式说明当前浏览器不支持编码（换个浏览器，如 Chrome / Edge 最新版）。</p>
+    </section>
+
+    <section class="panel">
+      <h4>转换选项</h4>
+      <div class="opts">
+        <div class="opt">
+          <label>质量 <span class="val" id="qVal">92%</span></label>
+          <input type="range" id="quality" min="1" max="100" value="92">
+        </div>
+        <div class="opt">
+          <label>缩放（目标宽度，留空保持原尺寸）</label>
+          <input type="number" id="width" placeholder="例如 1920" min="1" max="20000">
+        </div>
+        <div class="opt">
+          <label>填充背景（透明底转 JPG 时用）</label>
+          <input type="color" id="bg" value="#ffffff">
+        </div>
+        <div class="opt">
+          <label>ICO 尺寸（转 ICO 时生效）</label>
+          <select id="icoSize">
+            <option value="16">16×16</option>
+            <option value="32">32×32</option>
+            <option value="48" selected>48×48</option>
+            <option value="64">64×64</option>
+            <option value="128">128×128</option>
+            <option value="256">256×256</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:16px">
+        <button class="btn" id="convertBtn">开始转换</button>
+        <button class="btn ghost" id="downloadAll">全部下载</button>
+        <button class="btn ghost" id="clearBtn">清空列表</button>
+        <span class="tip" id="sum"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h4>文件列表</h4>
+      <div id="list"></div>
+      <div class="tip" id="empty">还没有添加图片。</div>
+      <p class="tip" style="margin-top:12px">
+        说明：<code>SVG → 位图</code> 在当前浏览器内完成（文字用系统字体）；<code>HEIC</code> 只能编码（输出），输入解码看浏览器（Safari、部分 Chrome 新版支持）；
+        <code>ICO</code> 与 <code>TIFF</code> 由本页内置编码器生成，兼容 Windows 图标与常见看图软件。
+      </p>
+    </section>
+    </section>
+
+    <section class="panel" id="pdfPanel" hidden>
+      <h4>多张图片合并为 PDF</h4>
+      <div class="drop" id="pdfDrop" style="padding:26px 16px">
+        <b>点击选择图片（按选择顺序排列）</b>
+        <span>每张图一页；支持拖拽调整顺序（用列表里的 ↑ ↓）</span>
+        <input type="file" id="pdfInput" accept="image/*" multiple hidden>
+      </div>
+      <div id="pdfList" style="margin-top:14px"></div>
+      <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:14px">
+        <label class="fl">纸张 <select class="input" id="pdfSize" style="width:130px">
+          <option value="fit">跟图片一致</option><option value="a4">A4</option><option value="letter">Letter</option></select></label>
+        <label class="fl">方向 <select class="input" id="pdfOrient" style="width:110px">
+          <option value="auto">自动</option><option value="p">纵向</option><option value="l">横向</option></select></label>
+        <label class="fl">边距(mm) <input class="input" id="pdfMargin" type="number" value="0" min="0" max="50" style="width:90px"></label>
+        <label class="fl">JPEG 质量 <input class="input" id="pdfQ" type="number" value="85" min="30" max="100" style="width:90px"></label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="pdfMake">生成 PDF</button>
+        <button class="btn ghost" id="pdfClear">清空</button>
+        <span class="tip" id="pdfMsg"></span>
+      </div>
+    </section>
+
+    <section class="panel" id="pdfReadPanel" hidden>
+      <h4>PDF 提取文字 / 页面信息</h4>
+      <div class="drop" id="pdfReadDrop" style="padding:26px 16px">
+        <b>点击选择 PDF 文件</b>
+        <span>用浏览器内置解析，不上传；加密 PDF 需先解密</span>
+        <input type="file" id="pdfReadInput" accept="application/pdf,.pdf" hidden>
+      </div>
+      <div class="res" id="pdfReadMsg" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="pdfReadCopy">复制文本</button>
+        <button class="btn ghost" id="pdfReadDl">下载为 TXT</button>
+      </div>
+      <textarea id="pdfReadOut" readonly style="min-height:240px;margin-top:12px" placeholder="提取的文字会显示在这里"></textarea>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Computer X</div></footer>
+
+<script>
+/* ================= 公共 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const themeBtn = $("#themeBtn");
+function applyTheme(t){ document.body.classList.toggle("theme-dark", t === "dark"); document.body.classList.toggle("theme-light", t === "light"); try { localStorage.setItem("computerx.theme", t); } catch {} }
+applyTheme((() => { try { return localStorage.getItem("computerx.theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); } catch { return "light"; } })());
+themeBtn.onclick = () => applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+$("#y").textContent = new Date().getFullYear();
+const fmtSize = b => b >= 1048576 ? (b/1048576).toFixed(2) + " MB" : b >= 1024 ? (b/1024).toFixed(1) + " KB" : b + " B";
+
+/* ================= 格式清单 ================= */
+// mime: 浏览器 canvas 编码格式；type: 特殊处理
+const FORMATS = [
+  {id:"png",  mime:"image/png",       label:"PNG",  desc:"无损 · 透明", ok:()=>true},
+  {id:"jpeg", mime:"image/jpeg",      label:"JPG",  desc:"有损 · 体积小", ok:()=>true},
+  {id:"webp", mime:"image/webp",      label:"WebP", desc:"现代 · 透明", ok:()=>canEncode("image/webp")},
+  {id:"avif", mime:"image/avif",      label:"AVIF", desc:"高压缩", ok:()=>canEncode("image/avif")},
+  {id:"gif",  mime:"image/gif",       label:"GIF",  desc:"静态 GIF", ok:()=>true, type:"gif"},
+  {id:"bmp",  mime:"image/bmp",       label:"BMP",  desc:"位图", ok:()=>true, type:"bmp"},
+  {id:"ico",  mime:"image/x-icon",    label:"ICO",  desc:"Windows 图标", ok:()=>true, type:"ico"},
+  {id:"tiff", mime:"image/tiff",      label:"TIFF", desc:"无损", ok:()=>true, type:"tiff"},
+  {id:"svg",  mime:"image/svg+xml",   label:"SVG",  desc:"矢量包装", ok:()=>true, type:"svg"},
+  {id:"heic", mime:"image/heic",      label:"HEIC", desc:"Safari 可输出", ok:()=>canEncode("image/heic")},
+  {id:"pdf",  mime:"application/pdf", label:"PDF",  desc:"单页 PDF", ok:()=>true, type:"pdf"},
+  {id:"jfif", mime:"image/jpeg",      label:"JFIF", desc:"JPG 变体", ok:()=>true, ext:"jfif"},
+  {id:"bmp-16", mime:"image/bmp",     label:"BMP", desc:"16 色位图", ok:()=>true, type:"bmp", pal:true}
+];
+const canvasCache = {};
+function canEncode(mime){
+  if (mime in canvasCache) return canvasCache[mime];
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 2;
+    const s = c.toDataURL(mime);
+    return canvasCache[mime] = typeof s === "string" && s.startsWith("data:" + mime);
+  } catch { return canvasCache[mime] = false; }
+}
+let target = "png";
+function renderFormats(){
+$("#fmtGrid").innerHTML = FORMATS.map(f => {
+  const ok = f.ok();
+  return `<button class="fmt ${ok ? "" : "na"} ${f.id === target ? "on" : ""}" data-f="${f.id}" ${ok ? "" : "disabled"}><b>${f.label}</b><span>${f.desc}</span></button>`;
+}).join("");
+$$(".fmt").forEach(b => b.onclick = () => {
+  target = b.dataset.f;
+  $$(".fmt").forEach(x => x.classList.toggle("on", x === b));
+  refreshSum();
+});
+}
+renderFormats();
+
+/* ================= 文件队列 ================= */
+let items = [];      // {file, name, w, h, bmp, out:{blob,url,name,size}, err}
+const input = $("#fileInput"), drop = $("#drop");
+drop.onclick = () => input.click();
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => {
+  e.preventDefault(); drop.classList.remove("over");
+  addFiles([...e.dataTransfer.files]);
+});
+drop.addEventListener("paste", e => addFiles([...(e.clipboardData?.files || [])]));
+document.addEventListener("paste", e => addFiles([...(e.clipboardData?.files || [])]));
+input.onchange = () => { addFiles([...input.files]); input.value = ""; };
+
+async function addFiles(files){
+  const imgs = files.filter(f => /^image\//.test(f.type) || /\.(svg|tif|tiff|heic|heif|ico|avif|bmp|gif|webp|png|jpe?g|jfif)$/i.test(f.name));
+  for (const f of imgs){
+    const it = {file:f, name:f.name, out:null, err:null};
+    items.push(it);
+  }
+  render();
+  for (const it of items.filter(x => !x.bmp && !x.err)) {
+    try { await decode(it); } catch (e) { it.err = "无法解码：" + (e.message || e); }
+  }
+  render();
+}
+async function decode(it){
+  const f = it.file;
+  const url = URL.createObjectURL(f);
+  try {
+    let img;
+    try { img = await loadImg(url, false); }
+    catch {
+      if (/svg/i.test(f.type) || /\.svg$/i.test(f.name)) {   // SVG 的跨域限制：内联后加载
+        const txt = await f.text();
+        const svgUrl = URL.createObjectURL(new Blob([txt], {type:"image/svg+xml"}));
+        img = await loadImg(svgUrl, true);
+      } else throw new Error("格式不被浏览器支持");
+    }
+    it.img = img;
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h) throw new Error("尺寸为 0");
+    it.w = Math.max(1, Math.round(w)); it.h = Math.max(1, Math.round(h));
+    // 第一次解码后转成标准位图，后续缩放更快
+    it.src = toCanvas(img, it.w, it.h, true);
+  } finally { URL.revokeObjectURL(url); }
+}
+function loadImg(src, cross){
+  return new Promise((res, rej) => {
+    const i = new Image();
+    if (cross) i.crossOrigin = "anonymous";
+    i.onload = () => res(i); i.onerror = () => rej(new Error("图片加载失败"));
+    i.src = src;
+  });
+}
+function toCanvas(img, w, h, noBg){
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  if (!noBg){ g.fillStyle = $("#bg").value || "#fff"; g.fillRect(0, 0, w, h); }
+  else { g.clearRect(0, 0, w, h); }
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, 0, 0, w, h);
+  return c;
+}
+
+/* ================= 渲染列表 ================= */
+function render(){
+  const box = $("#list");
+  $("#empty").hidden = items.length > 0;
+  box.innerHTML = items.map((it, i) => {
+    const thumb = it.src ? `<img src="${it.src.toDataURL("image/png")}" alt="">` : "";
+    const st = it.err ? `<span class="st warn">${esc(it.err)}</span>`
+      : it.out ? `<span class="st ok">✓ ${esc(it.out.name)} · ${fmtSize(it.out.size)}</span>`
+      : it.busy ? `<span class="st">转换中…</span><div class="st-bar"><i style="width:${it.pct || 0}%"></i></div>`
+      : `<span class="st">待转换</span>`;
+    return `<div class="item" data-i="${i}">
+      <div class="thumb">${thumb}</div>
+      <div class="meta"><b>${esc(it.name)}</b><span>${it.w ? it.w + " × " + it.h + " · " : ""}${fmtSize(it.file.size)}</span></div>
+      ${st}
+      ${it.out ? `<button class="tb" data-act="dl" title="下载">↓</button>` : ""}
+      <button class="tb" data-act="rm" title="移除">×</button>
+    </div>`;
+  }).join("");
+  refreshSum();
+}
+function refreshSum(){
+  const done = items.filter(x => x.out).length;
+  const total = items.reduce((a, x) => a + (x.out ? x.out.size : 0), 0);
+  $("#sum").textContent = items.length ? `共 ${items.length} 张 · 已转换 ${done} 张 · 输出 ${fmtSize(total)} · 目标 ${FORMATS.find(f => f.id === target).label}` : "";
+  $("#downloadAll").disabled = !done;
+}
+$("#list").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const idx = +b.closest(".item").dataset.i;
+  if (b.dataset.act === "rm") { items.splice(idx, 1); render(); }
+  if (b.dataset.act === "dl") { const o = items[idx].out; if (o) saveBlob(o.blob, o.name); }
+});
+function saveBlob(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+$("#clearBtn").onclick = () => { items = []; render(); };
+$("#quality").addEventListener("input", () => $("#qVal").textContent = $("#quality").value + "%");
+$("#downloadAll").onclick = () => {
+  const outs = items.filter(x => x.out);
+  outs.forEach((x, i) => setTimeout(() => saveBlob(x.out.blob, x.out.name), i * 350));
+};
+
+/* ================= 转换 ================= */
+$("#convertBtn").onclick = async () => {
+  const todo = items.filter(x => x.src && x.w);
+  if (!todo.length){ alert("请先添加图片"); return; }
+  const f = FORMATS.find(x => x.id === target);
+  for (const it of todo){
+    if (!f.ok()){ it.err = "当前浏览器不支持该格式编码"; render(); continue; }
+    it.busy = true; it.pct = 10; it.err = null; it.out = null; render();
+    try {
+      const [blob, ext] = await convertOne(it, f);
+      const base = it.name.replace(/\.[^.]+$/, "") || "image";
+      it.out = {blob, name: `${base}.${ext || f.id}`, size: blob.size};
+    } catch (e) { it.err = "转换失败：" + (e.message || e); }
+    it.busy = false; render();
+  }
+  refreshSum();
+};
+
+function targetSize(it){
+  const w = parseInt($("#width").value, 10);
+  if (w > 0 && w !== it.w){
+    const h = Math.max(1, Math.round(it.h * w / it.w));
+    return [w, h];
+  }
+  return [it.w, it.h];
+}
+
+async function convertOne(it, f){
+  const [w, h] = targetSize(it);
+  const opaque = f.id === "jpeg" || f.id === "jfif" || f.id === "bmp" || f.id === "bmp-16";
+  const canvas = toCanvas(it.src, w, h, !opaque);
+  if (f.type === "svg") return [await wrapSvg(it, canvas, w, h), "svg"];
+  if (f.type === "pdf") return [await canvasToPdf(canvas), "pdf"];
+  if (f.type === "bmp") return [await canvasToBmp(canvas, !!f.pal), "bmp"];
+  if (f.type === "tiff") return [await canvasToTiff(canvas), "tiff"];
+  if (f.type === "ico") return [await canvasToIco(canvas, parseInt($("#icoSize").value, 10)), "ico"];
+  if (f.type === "gif") return [canvasToGif(canvas), "gif"];
+  const q = (+$("#quality").value || 92) / 100;
+  const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("编码失败")), f.mime, q));
+  const C = FORMATS.find(x => x.id === f.id);
+  return [blob, f.ext || f.id];
+}
+
+/* ---------- SVG 包装：把位图嵌进 SVG ---------- */
+async function wrapSvg(it, canvas, w, h){
+  const inner = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("PNG 编码失败")), "image/png"));
+  const buf = new Uint8Array(await inner.arrayBuffer());
+  let bin = ""; const CH = 0x8000;
+  for (let i = 0; i < buf.length; i += CH) bin += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+  const b64 = btoa(bin);
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <image width="${w}" height="${h}" xlink:href="data:image/png;base64,${b64}"/>
+</svg>`;
+  return new Blob([svg], {type:"image/svg+xml"});
+}
+
+/* ---------- PDF 编码（单页，JPEG 图片对象） ---------- */
+async function canvasToPdf(canvas){
+  const bits = [];
+  let total = 0;
+  const put = u8 => { for (const b of u8){ bits.push(b); total++; } };
+  const str = t => put(new TextEncoder().encode(t));
+  const offsets = [0];
+  const obj = body => { offsets.push(total); str(body); };
+  str("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  // 1 Catalog, 2 Pages, 3 Page, 4 Image XObject, 5 Contents
+  obj("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  obj("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  const w = canvas.width, h = canvas.height;
+  obj(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+  const jpeg = new Blob([await new Promise(res => canvas.toBlob(b => res(b), "image/jpeg", 0.95))], {type:"image/jpeg"});
+  const jbuf = new Uint8Array(await jpeg.arrayBuffer());
+  offsets.push(total);
+  str(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jbuf.length} >>\nstream\n`);
+  put(jbuf);
+  str("\nendstream\nendobj\n");
+  const content = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+  obj(`5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+  const xref = total;
+  let x = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+  for (let i = 1; i < offsets.length; i++) x += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  str(x);
+  str(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob([new Uint8Array(bits)], {type:"application/pdf"});
+}
+
+/* ---------- BMP 编码（24 位 / 16 色调色板） ---------- */
+async function canvasToBmp(canvas, pal16){
+  const w = canvas.width, h = canvas.height;
+  const data = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+  if (!pal16){
+    const rowSize = Math.floor((24 * w + 31) / 32) * 4;
+    const pixelSize = rowSize * h;
+    const fileSize = 54 + pixelSize;
+    const out = new Uint8Array(fileSize); const dv = new DataView(out.buffer);
+    out[0] = 0x42; out[1] = 0x4D;
+    dv.setUint32(2, fileSize, true); dv.setUint32(10, 54, true);
+    dv.setUint32(14, 40, true); dv.setInt32(18, w, true); dv.setInt32(22, h, true);
+    dv.setUint16(26, 1, true); dv.setUint16(28, 24, true);
+    dv.setUint32(34, pixelSize, true); dv.setInt32(38, 2835, true); dv.setInt32(42, 2835, true);
+    let p = 54;
+    for (let y = h - 1; y >= 0; y--){
+      const start = p;
+      for (let x = 0; x < w; x++){
+        const i = (y * w + x) * 4;
+        out[p++] = data[i + 2]; out[p++] = data[i + 1]; out[p++] = data[i];
+      }
+      while (p - start < rowSize) out[p++] = 0;
+    }
+    return new Blob([out], {type:"image/bmp"});
+  }
+  // 16 色：4x4x4 调色板
+  const pal = [];
+  for (let r = 0; r < 2; r++) for (let g = 0; g < 2; g++) for (let b = 0; b < 2; b++) pal.push([r*255, g*255, b*255]);
+  for (let i = 0; i < 16; i++) pal[i] = [(i & 1) * 255, ((i >> 1) & 1) * 255, ((i >> 2) & 1) * 255];
+  // 再按亮度补充：灰阶 16 级更接近效果
+  for (let i = 0; i < 16; i++){ const v = Math.round(i * 255 / 15); pal[i] = [v, v, v]; }
+  const rowSize = Math.floor((4 * w + 31) / 32) * 4;
+  const pixelSize = rowSize * h, paletteSize = 16 * 4;
+  const offBits = 54 + paletteSize, fileSize = offBits + pixelSize;
+  const out = new Uint8Array(fileSize); const dv = new DataView(out.buffer);
+  out[0] = 0x42; out[1] = 0x4D;
+  dv.setUint32(2, fileSize, true); dv.setUint32(10, offBits, true);
+  dv.setUint32(14, 40, true); dv.setInt32(18, w, true); dv.setInt32(22, h, true);
+  dv.setUint16(26, 1, true); dv.setUint16(28, 4, true);
+  dv.setUint32(34, pixelSize, true); dv.setUint32(46, 16, true); dv.setUint32(50, 16, true);
+  let p = 54;
+  pal.forEach(([r, g, b]) => { out[p++] = b; out[p++] = g; out[p++] = r; out[p++] = 0; });
+  let acc = 0, bits = 0;
+  for (let y = h - 1; y >= 0; y--){
+    const start = p; acc = 0; bits = 0;
+    const push = v => { acc |= (v & 15) << bits; bits += 4; if (bits === 8){ out[p++] = acc; acc = 0; bits = 0; } };
+    for (let x = 0; x < w; x++){
+      const i = (y * w + x) * 4;
+      const lum = (data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114);
+      push(Math.min(15, Math.round(lum / 255 * 15)));
+    }
+    if (bits) out[p++] = acc;
+    while (p - start < rowSize) out[p++] = 0;
+  }
+  return new Blob([out], {type:"image/bmp"});
+}
+
+/* ---------- TIFF 编码（无压缩 RGB，小端） ---------- */
+async function canvasToTiff(canvas){
+  const w = canvas.width, h = canvas.height;
+  const data = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+  const ifdEntries = 10;
+  const ifdSize = 2 + ifdEntries * 12 + 4;
+  const pixelOffset = 8 + ifdSize;
+  const pixelSize = w * h * 3;
+  const out = new Uint8Array(pixelOffset + pixelSize);
+  const dv = new DataView(out.buffer);
+  out[0] = 0x49; out[1] = 0x49; dv.setUint16(2, 42, true); dv.setUint32(4, 8, true);
+  dv.setUint16(8, ifdEntries, true);
+  let p = 10;
+  const entry = (tag, type, count, value) => { dv.setUint16(p, tag, true); dv.setUint16(p + 2, type, true); dv.setUint32(p + 4, count, true); dv.setUint32(p + 8, value, true); p += 12; };
+  entry(256, 4, 1, w);              // ImageWidth
+  entry(257, 4, 1, h);              // ImageLength
+  entry(258, 3, 3, pixelOffset + pixelSize >= 0 ? 0 : 0); // BitsPerSample 由下方修补
+  entry(259, 3, 1, 1);              // Compression = none
+  entry(262, 3, 1, 2);              // Photometric = RGB
+  entry(273, 4, 1, pixelOffset);    // StripOffsets
+  entry(277, 3, 1, 3);              // SamplesPerPixel
+  entry(278, 4, 1, h);              // RowsPerStrip
+  entry(279, 4, 1, pixelSize);      // StripByteCounts
+  entry(284, 3, 1, 1);              // PlanarConfig = chunky
+  dv.setUint32(10 + ifdSize - 4, 0, true); // next IFD = 0（如被覆盖，下面修正）
+  // BitsPerSample 数组放在数据之后不方便，改用每样本 8 位存放：把条目值指向一个内联短数组不可行，
+  // 因此这里把所有样本统一为 8 位，并在像素数据后追加 6 字节数组。
+  const arrOff = pixelOffset + pixelSize;
+  const finalBlobData = new Uint8Array(out.length + 6);
+  finalBlobData.set(out);
+  const dv2 = new DataView(finalBlobData.buffer);
+  dv2.setUint16(arrOff, 8, true); dv2.setUint16(arrOff + 2, 8, true); dv2.setUint16(arrOff + 4, 8, true);
+  dv2.setUint32(10 + 2 * 12 + 8, arrOff, true);   // BitsPerSample 的偏移
+  // 像素：BGR → RGB，TIFF 行序自上而下
+  let q = pixelOffset;
+  for (let i = 0; i < w * h; i++){
+    const s = i * 4;
+    finalBlobData[q++] = data[s]; finalBlobData[q++] = data[s + 1]; finalBlobData[q++] = data[s + 2];
+  }
+  return new Blob([finalBlobData], {type:"image/tiff"});
+}
+
+/* ---------- ICO 编码（PNG 内嵌 + 32 位 DIB 兼容） ---------- */
+async function canvasToIco(canvas, size){
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const g = c.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.drawImage(canvas, 0, 0, size, size);
+  const png = new Blob([await new Promise(res => c.toBlob(b => res(b), "image/png"))], {type:"image/png"});
+  const pngBuf = new Uint8Array(await png.arrayBuffer());
+  // 传统 32bpp DIB：BITMAPINFOHEADER(40) + BGRA(倒序) + AND 掩码
+  const rowSize = Math.floor((32 * size + 31) / 32) * 4;
+  const andRow = Math.ceil(size / 32) * 4;
+  const imgData = c.getContext("2d").getImageData(0, 0, size, size).data;
+  const dibSize = 40 + size * size * 4 + andRow * size;
+  const dib = new Uint8Array(dibSize); const dv = new DataView(dib.buffer);
+  dv.setUint32(0, 40, true); dv.setInt32(4, size, true); dv.setInt32(8, size * 2, true);
+  dv.setUint16(12, 1, true); dv.setUint16(14, 32, true); dv.setUint32(20, size * size * 4, true);
+  let p = 40;
+  for (let y = size - 1; y >= 0; y--) for (let x = 0; x < size; x++){
+    const i = (y * size + x) * 4;
+    dib[p++] = imgData[i + 2]; dib[p++] = imgData[i + 1]; dib[p++] = imgData[i]; dib[p++] = imgData[i + 3];
+  }
+  // AND 掩码全 0（使用 alpha）
+  const dir = 6 + 16;
+  const out = new Uint8Array(dir + dib.length + pngBuf.length);
+  const odv = new DataView(out.buffer);
+  odv.setUint16(0, 0, true); odv.setUint16(2, 1, true); odv.setUint16(4, 1, true);
+  const dim = size >= 256 ? 0 : size;
+  out[6] = dim; out[7] = dim; out[8] = 0; out[9] = 0;
+  odv.setUint16(10, 1, true); odv.setUint16(12, 32, true);
+  odv.setUint32(14, dib.length + pngBuf.length, true); odv.setUint32(18, dir, true);
+  out.set(dib, dir); out.set(pngBuf, dir + dib.length);
+  return new Blob([out], {type:"image/x-icon"});
+}
+
+/* ---------- GIF 编码（单帧，256 色中位切分 + LZW） ---------- */
+function canvasToGif(canvas){
+  const w = canvas.width, h = canvas.height;
+  const data = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+  // 取样调色板
+  const samples = [];
+  const step = Math.max(1, Math.floor(Math.min(w, h) / 64));
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step){
+    const i = (y * w + x) * 4; samples.push([data[i], data[i+1], data[i+2]]);
+  }
+  const pal = medianCut(samples, 256);
+  // 颜色索引（简单最近色 + 小缓存）
+  const idx = new Uint8Array(w * h);
+  const cache = new Map();
+  const find = (r, g, b) => {
+    const k = (r >> 3 << 10) | (g >> 3 << 5) | (b >> 3);
+    if (cache.has(k)) return cache.get(k);
+    let best = 0, bd = 1e9;
+    for (let i = 0; i < pal.length; i++){
+      const c = pal[i], d = (c[0]-r)**2 + (c[1]-g)**2 + (c[2]-b)**2;
+      if (d < bd){ bd = d; best = i; if (!d) break; }
+    }
+    cache.set(k, best); return best;
+  };
+  for (let i = 0, j = 0; i < data.length; i += 4, j++) idx[j] = find(data[i], data[i+1], data[i+2]);
+
+  // GIF 结构
+  const bytes = [];
+  const push = (...a) => bytes.push(...a);
+  const push16 = v => push(v & 255, (v >> 8) & 255);
+  [71,73,70,56,57,97].forEach(c => push(c));   // "GIF89a"
+  push16(w); push16(h); push(0xF7, 0, 0);   // 全局色表 256 色
+  for (let i = 0; i < 256; i++){ const c = pal[i] || [0,0,0]; push(c[0], c[1], c[2]); }
+  push(0x2C); push16(0); push16(0); push16(w); push16(h); push(0);   // 图像描述符
+  const minCode = 8;
+  push(minCode);
+  // LZW
+  const clear = 1 << minCode, eoi = clear + 1;
+  let dict, next, codeSize;
+  const bits = []; let acc = 0, n = 0;
+  const emit = (code, size) => {
+    acc |= code << n; n += size;
+    while (n >= 8){ bits.push(acc & 255); acc >>= 8; n -= 8; }
+  };
+  const reset = () => { dict = new Map(); next = eoi + 1; codeSize = minCode + 1; };
+  reset();
+  emit(clear, codeSize);
+  let cur = idx[0];
+  for (let i = 1; i < idx.length; i++){
+    const c = idx[i], key = cur * 4096 + c;
+    const v = dict.get(key);
+    if (v !== undefined){ cur = v; continue; }
+    emit(cur, codeSize);
+    if (next < 4096){ dict.set(key, next++); if (next > (1 << codeSize) && codeSize < 12) codeSize++; }
+    else { emit(clear, codeSize); reset(); }
+    cur = c;
+  }
+  emit(cur, codeSize); emit(eoi, codeSize);
+  if (n) bits.push(acc & 255);
+  for (let i = 0; i < bits.length; i += 255){
+    const chunk = bits.slice(i, i + 255);
+    push(chunk.length, ...chunk);
+  }
+  push(0, 0x3B);
+  return new Blob([new Uint8Array(bytes)], {type:"image/gif"});
+}
+function medianCut(samples, maxColors){
+  if (!samples.length) return [[0,0,0]];
+  const boxes = [samples];
+  while (boxes.length < maxColors){
+    boxes.sort((a, b) => channel(b) - channel(a) || b.length - a.length);
+    const box = boxes.shift();
+    if (box.length < 2){ boxes.push(box); break; }
+    const ch = channel(box);
+    box.sort((a, b) => a[ch] - b[ch]);
+    const mid = box.length >> 1;
+    boxes.push(box.slice(0, mid), box.slice(mid));
+    if (boxes.length >= maxColors) break;
+  }
+  return boxes.map(box => {
+    let r = 0, g = 0, bl = 0;
+    box.forEach(c => { r += c[0]; g += c[1]; bl += c[2]; });
+    return [Math.round(r / box.length), Math.round(g / box.length), Math.round(bl / box.length)];
+  });
+}
+function channel(box){
+  let rmin = 255, rmax = 0, gmin = 255, gmax = 0, bmin = 255, bmax = 0;
+  for (const c of box){
+    if (c[0] < rmin) rmin = c[0]; if (c[0] > rmax) rmax = c[0];
+    if (c[1] < gmin) gmin = c[1]; if (c[1] > gmax) gmax = c[1];
+    if (c[2] < bmin) bmin = c[2]; if (c[2] > bmax) bmax = c[2];
+  }
+  const d = [rmax - rmin, gmax - gmin, bmax - bmin];
+  return d.indexOf(Math.max(...d));
+}
+
+render();
+
+/* ===== 图片工具：标签页 ===== */
+document.querySelectorAll("#imgTabs .tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll("#imgTabs .tab").forEach(x => x.classList.toggle("on", x === t));
+  const m = t.dataset.mode;
+  $("#convPanel").hidden = m !== "conv";
+  $("#pdfPanel").hidden = m !== "pdf";
+  $("#pdfReadPanel").hidden = m !== "pdfread";
+});
+
+/* ===== 图片 → PDF（自写最小 PDF 写入器，图片以 JPEG 嵌入） ===== */
+const pdfJobs = [];
+function renderPdfList(){
+  const box = $("#pdfList");
+  if (!pdfJobs.length){ box.innerHTML = '<div class="tip">还没有添加图片。</div>'; return; }
+  box.innerHTML = pdfJobs.map((j, i) => `<div class="row" style="gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;align-items:center">
+    <span class="tip" style="flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i+1}. ${esc(j.file.name)}</span>
+    <button class="btn ghost" data-up="${i}" style="height:30px;padding:0 10px">↑</button>
+    <button class="btn ghost" data-down="${i}" style="height:30px;padding:0 10px">↓</button>
+    <button class="btn ghost" data-del="${i}" style="height:30px;padding:0 10px">删除</button>
+  </div>`).join("");
+  box.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const i = +b.dataset.up; if (i > 0){ [pdfJobs[i-1], pdfJobs[i]] = [pdfJobs[i], pdfJobs[i-1]]; renderPdfList(); } });
+  box.querySelectorAll("[data-down]").forEach(b => b.onclick = () => { const i = +b.dataset.down; if (i < pdfJobs.length-1){ [pdfJobs[i+1], pdfJobs[i]] = [pdfJobs[i], pdfJobs[i+1]]; renderPdfList(); } });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { pdfJobs.splice(+b.dataset.del, 1); renderPdfList(); });
+}
+$("#pdfDrop").onclick = () => $("#pdfInput").click();
+$("#pdfInput").onchange = e => { [...e.target.files].forEach(f => pdfJobs.push({ file: f })); e.target.value = ""; renderPdfList(); };
+$("#pdfClear").onclick = () => { pdfJobs.length = 0; renderPdfList(); $("#pdfMsg").textContent = ""; };
+["dragenter","dragover"].forEach(t => $("#pdfDrop").addEventListener(t, e => { e.preventDefault(); $("#pdfDrop").classList.add("over"); }));
+["dragleave","drop"].forEach(t => $("#pdfDrop").addEventListener(t, e => { e.preventDefault(); $("#pdfDrop").classList.remove("over"); }));
+$("#pdfDrop").addEventListener("drop", e => { [...e.dataTransfer.files].filter(f => f.type.startsWith("image/")).forEach(f => pdfJobs.push({ file: f })); renderPdfList(); });
+
+function jpegFromCanvas(cv, q){
+  return cv.toDataURL("image/jpeg", Math.max(0.3, Math.min(1, q/100)));
+}
+function dataUrlToBytes(du){
+  const b = atob(du.split(",")[1]);
+  const u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
+const PAGE_SIZES = { a4: [595.28, 841.89], letter: [612, 792] };
+function buildPdf(pages){
+  // pages: [{jpeg: Uint8Array, w, h, pageW, pageH}]
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const offsets = [];
+  const push = s => { const b = typeof s === "string" ? enc.encode(s) : s; chunks.push(b); offset += b.length; };
+  const obj = (n, body) => { offsets[n] = offset; push(`${n} 0 obj\n`); push(typeof body === "string" ? body : body); push("\nendobj\n"); };
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const nPages = pages.length;
+  const pageStart = 3;
+  const kids = pages.map((_, i) => `${pageStart + i * 3} 0 R`).join(" ");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, `<< /Type /Pages /Count ${nPages} /Kids [${kids}] >>`);
+  pages.forEach((pg, i) => {
+    const pn = pageStart + i * 3;
+    const imgName = `Im${i}`;
+    obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pg.pageW.toFixed(2)} ${pg.pageH.toFixed(2)}] /Resources << /XObject << /${imgName} ${pn+1} 0 R >> >> /Contents ${pn+2} 0 R >>`);
+    const imgHead = enc.encode(`${pn+1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpeg.length} >>\nstream\n`);
+    offsets[pn+1] = offset; push(imgHead); push(pg.jpeg); push("\nendstream\nendobj\n");
+    const m = pg.margin || 0;
+    const x = m, y = pg.pageH - (pg.drawH || pg.pageH) - m;
+    const draw = `q\n${(pg.drawW || pg.pageW).toFixed(2)} 0 0 ${(pg.drawH || pg.pageH).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm\n/${imgName} Do\nQ\n`;
+    obj(pn+2, `<< /Length ${draw.length} >>\nstream\n${draw}endstream`);
+  });
+  const xrefStart = offset;
+  const total = 2 + nPages * 3;
+  let xref = `xref\n0 ${total+1}\n0000000000 65535 f \n`;
+  for (let n = 1; n <= total; n++) xref += String(offsets[n] || 0).padStart(10, "0") + " 00000 n \n";
+  push(xref);
+  push(`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
+  return new Blob(chunks, { type: "application/pdf" });
+}
+$("#pdfMake").onclick = async () => {
+  if (!pdfJobs.length){ $("#pdfMsg").textContent = "请先添加图片"; return; }
+  const msg = $("#pdfMsg");
+  msg.textContent = "正在处理…";
+  const sizeMode = $("#pdfSize").value;
+  const orient = $("#pdfOrient").value;
+  const margin = Math.max(0, +$("#pdfMargin").value || 0) * 72 / 25.4;
+  const q = +$("#pdfQ").value || 85;
+  const pages = [];
+  try {
+    for (const j of pdfJobs){
+      const url = URL.createObjectURL(j.file);
+      const img = new Image(); img.src = url;
+      await img.decode();
+      const cv = document.createElement("canvas");
+      cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      const g = cv.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0);
+      const jpeg = dataUrlToBytes(jpegFromCanvas(cv, q));
+      URL.revokeObjectURL(url);
+      let pageW, pageH;
+      if (sizeMode === "fit"){
+        pageW = Math.max(1, cv.width * 0.75 + margin * 2);
+        pageH = Math.max(1, cv.height * 0.75 + margin * 2);
+      } else {
+        const [a, b] = PAGE_SIZES[sizeMode];
+        const landscape = orient === "l" || (orient === "auto" && cv.width > cv.height);
+        pageW = landscape ? b : a; pageH = landscape ? a : b;
+      }
+      const availW = pageW - margin * 2, availH = pageH - margin * 2;
+      const s = Math.min(availW / cv.width, availH / cv.height);
+      const dw = cv.width * s, dh = cv.height * s;
+      pages.push({ jpeg, w: cv.width, h: cv.height, pageW: dw + margin * 2, pageH: dh + margin * 2, drawW: dw, drawH: dh, margin });
+    }
+    // 用缩放后的绘图尺寸替换 MediaBox（保持图片填满页面）
+    const blob = buildPdf(pages);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "images.pdf"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    msg.textContent = `已生成 ${pages.length} 页 PDF（${(blob.size/1024).toFixed(0)} KB）`;
+  } catch (e) { msg.textContent = "生成失败：" + (e.message || e); }
+};
+
+/* ===== PDF 提取：用 pdf.js 不可得时，退化为内置的极简文本抽取 ===== */
+$("#pdfReadDrop").onclick = () => $("#pdfReadInput").click();
+$("#pdfReadInput").onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const msg = $("#pdfReadMsg"), out = $("#pdfReadOut");
+  msg.textContent = "解析中…";
+  out.value = "";
+  try {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    const text = extractPdfText(buf);
+    out.value = text && text.trim() ? text : "（未提取到文字，可能是扫描版 PDF 或图片型 PDF，需要 OCR）";
+    msg.textContent = `解析完成：${text.replace(/\s/g, "").length} 个字符`;
+  } catch (err) { msg.textContent = "解析失败：" + (err.message || err); }
+};
+function extractPdfText(bytes){
+  const raw = new TextDecoder("latin1").decode(bytes);
+  const out = [];
+  const re = /BT([\s\S]*?)ET/g;
+  let m;
+  while ((m = re.exec(raw))){
+    const body = m[1];
+    const tre = /\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]+>/g;
+    let t;
+    while ((t = tre.exec(body))){
+      const v = t[0];
+      if (v.startsWith("(")){
+        out.push(v.slice(1, -1).replace(/\\([nrtbf()\\])/g, (_, c) => ({ n: "\n", r: "", t: "\t", b: "", f: "", "(": "(", ")": ")", "\\": "\\" }[c])));
+      } else {
+        const hex = v.slice(1, -1).replace(/\s+/g, "");
+        let str = "";
+        for (let i = 0; i + 3 < hex.length; i += 4) str += String.fromCharCode(parseInt(hex.substr(i, 4), 16));
+        out.push(str);
+      }
+    }
+    out.push("\n");
+  }
+  return out.join("").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
+}
+$("#pdfReadCopy").onclick = e => copyText($("#pdfReadOut").value, e.currentTarget);
+$("#pdfReadDl").onclick = () => {
+  const blob = new Blob([$("#pdfReadOut").value], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pdf-text.txt"; a.click();
+};
+document.querySelectorAll('#subTabs .tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('#subTabs .tab').forEach(x => x.classList.toggle('on', x === t));
+  const d = document.getElementById('tabDesc');
+  if (d) d.textContent = t.dataset.desc || '';
+  showPanel(t.dataset.mode);
+});
+function showPanel(mode){
+  const ids = ['convPanel','pdfPanel','pdfReadPanel'];
+  const i = Number(mode);
+  ids.forEach((id, k) => { const el = document.getElementById(id); if (el) el.hidden = k !== i; });
+}
+</script>
+</body>
+</html>
