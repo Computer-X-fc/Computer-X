@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正则工具箱 · Computer X</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563eb'/><stop offset='1' stop-color='%231d4ed8'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 30 L70 70 M70 30 L30 70' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--brand-soft:#eff6ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--shadow:0 10px 30px rgba(17,24,39,.08)}
+body.theme-dark{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;width:100%}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;align-items:center;gap:12px;height:64px;max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;margin-right:auto}
+.about-link{margin-right:0;margin-left:2px;text-align:right}
+.about-link:hover span{color:var(--brand)}
+.logo small{font-weight:500;font-size:11px;color:var(--sub);display:block;line-height:1;margin-top:2px}
+.back{font-size:14px;color:var(--sub);padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.back:hover{color:var(--brand);border-color:var(--brand)}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+main{flex:1;padding:34px 0 50px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{margin:0 0 22px;color:var(--sub);font-size:14px;line-height:1.7}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h4{margin:0 0 10px;font-size:14px;color:var(--sub);font-weight:600}
+button{font:inherit;cursor:pointer}
+.input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:0 13px;font-size:14.5px;outline:none;height:44px}
+textarea{height:auto;min-height:180px;padding:12px 13px;line-height:1.7;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.btn{height:42px;padding:0 18px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+label.fl{display:block;font-size:12.5px;color:var(--sub);margin:0 0 6px}
+.res{margin-top:14px;font-size:13.5px;color:var(--sub);line-height:1.9;white-space:pre-line;word-break:break-all}
+.res b{color:var(--ink)}
+.tip{font-size:12.5px;color:var(--sub);line-height:1.8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--sub);cursor:pointer}
+.chip.on{color:#fff;background:var(--brand);border-color:var(--brand);font-weight:600}
+table.sl{width:100%;border-collapse:collapse;font-size:13px}
+table.sl th,table.sl td{border:1px solid var(--line);padding:7px 9px;text-align:left;word-break:break-all}
+table.sl th{background:var(--bg);color:var(--sub);font-weight:600}
+.qr{display:grid;place-items:center;padding:12px;background:#fff;border-radius:12px;border:1px solid var(--line);min-height:120px}
+.qr canvas{max-width:100%;height:auto}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (prefers-color-scheme:dark){body:not(.theme-light){--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--brand-soft:#1e293b;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="../index.html">
+      <span>Computer X<small>工具中心</small></span>
+    </a>
+    <a class="back" href="../index.html">← 返回首页</a>
+    <button class="iconbtn" id="themeBtn" aria-label="切换主题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="logo about-link" href="../about.html"><span>关于我们<small>About Us</small></span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>正则工具箱</h1>
+    <p class="sub">实时测试正则表达式，显示所有匹配位置与分组，支持替换预览。</p>
+    <div class="tabs" id="regexTabs">
+      <button class="tab on" data-mode="test">正则测试</button>
+      <button class="tab" data-mode="gen">从示例生成</button>
+      <button class="tab" data-mode="vis">可视化调试</button>
+      <button class="tab" data-mode="ref">常用速查</button>
+    </div>
+
+    <!-- 正则测试 -->
+    <section id="modeTest" class="panel">
+      <label class="fl">正则表达式</label>
+      <input class="input" id="rePat" value="(\w+)@(\w+\.\w+)" placeholder="例如 (\d+)">
+      <div class="row" style="margin-top:10px">
+        <label class="tip"><input type="checkbox" id="reG" checked> g</label>
+        <label class="tip"><input type="checkbox" id="reI"> i</label>
+        <label class="tip"><input type="checkbox" id="reM"> m</label>
+        <label class="tip"><input type="checkbox" id="reS"> s</label>
+        <label class="tip"><input type="checkbox" id="reU"> u</label>
+      </div>
+      <label class="fl" style="margin-top:14px">测试文本</label>
+      <textarea id="reText" placeholder="输入要匹配的文本">联系邮箱：support@example.com，备用：admin@test.org，电话 138-0000-0000</textarea>
+      <label class="fl" style="margin-top:14px">替换为（可选，支持 $1 $2）</label>
+      <input class="input" id="reRep" placeholder="替换内容，留空只看匹配">
+      <div class="res" id="reMsg" style="margin-top:12px">在文本里输入内容开始测试。</div>
+    </section>
+
+    <!-- 从示例生成 -->
+    <section id="modeGen" class="panel" hidden>
+      <label class="fl">示例文本（每行一个，或用空行分隔正/负例）</label>
+      <textarea id="genSamples" placeholder="正例：
+abc123
+def456
+
+负例（可选）：
+abc
+123" style="min-height:140px;font-family:ui-monospace,monospace"></textarea>
+      <div class="row" style="margin-top:10px">
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="genCase" checked> 忽略大小写</label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="genAnchored" checked> 自动加 ^$"锚定</label>
+        <button class="btn" id="genGo">生成正则</button>
+      </div>
+      <div class="res" id="genOut"></div>
+      <div class="res" id="genExpr" style="margin-top:10px;font-family:ui-monospace,monospace;word-break:break-all"></div>
+    </section>
+
+    <!-- 可视化调试 -->
+    <section id="modeVis" class="panel" hidden>
+      <label class="fl">正则表达式</label>
+      <input class="input" id="visRegex" placeholder="例如 (a|b)c*\d+?" style="font-family:ui-monospace,monospace">
+      <div class="row" style="margin-top:10px">
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="visFlags"> 全局/忽略大小写/多行</label>
+      </div>
+      <div id="visDiagram" style="margin-top:14px;min-height:200px;overflow:auto;background:var(--bg2);border-radius:12px;padding:16px;text-align:center;color:var(--sub)">
+        输入正则后显示铁轨图
+      </div>
+      <div id="visSteps" style="margin-top:14px;display:none">
+        <h4>分步执行</h4>
+        <div class="row">
+          <input class="input" id="visTestStr" placeholder="测试字符串" style="flex:1">
+          <button class="btn" id="visStep">下一步</button>
+          <button class="btn ghost" id="visReset">重置</button>
+        </div>
+        <div id="visState" style="margin-top:10px;font-family:ui-monospace,monospace;white-space:pre-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 常用速查 -->
+    <section id="modeRef" class="panel" hidden>
+      <div id="refTable"></div>
+    </section>
+
+
+    <section class="panel">
+      <h4>匹配结果</h4>
+      <table class="sl"><thead><tr><th style="width:70px">序号</th><th style="width:120px">位置</th><th>匹配内容 / 分组</th></tr></thead><tbody id="reTb"></tbody></table>
+    </section>
+    <section class="panel">
+      <h4>替换预览</h4>
+      <div class="res" id="reOut" style="white-space:pre-wrap"></div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Computer X</div></footer>
+<script>
+/* 剪贴板安全封装：file:// 或非安全环境下自动降级 */
+window.__copySafe = async function(t){
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
+};
+window.__pasteSafe = async function(){
+  try { if (navigator.clipboard && window.isSecureContext) return await navigator.clipboard.readText(); } catch {}
+  return prompt("当前环境无法直接读取剪贴板，请手动粘贴：") || "";
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const themeBtn = $("#themeBtn");
+function applyTheme(t){ document.body.classList.toggle("theme-dark", t === "dark"); document.body.classList.toggle("theme-light", t === "light"); try { localStorage.setItem("computerx.theme", t); } catch {} }
+applyTheme((() => { try { return localStorage.getItem("computerx.theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); } catch { return "light"; } })());
+themeBtn.onclick = () => applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+document.getElementById("y").textContent = new Date().getFullYear();
+async function copyText(t, btn){ try { await window.__copySafe(t); if (btn) { const o = btn.textContent; btn.textContent = "已复制"; setTimeout(() => btn.textContent = o, 1200); } } catch { if (btn) btn.textContent = "复制失败"; } }
+
+const reText=$("#reText");
+reText.value = "联系邮箱：support@example.com，备用：admin@test.org，电话 138-0000-0000";
+function flags(){ return ($("#reG").checked?"g":"")+($("#reI").checked?"i":"")+($("#reM").checked?"m":"")+($("#reS").checked?"s":"")+($("#reU").checked?"u":""); }
+function run(){
+  const pat = $("#rePat").value, f = flags(), text = reText.value;
+  if (!pat){ $("#reMsg").textContent = "请输入正则表达式。"; $("#reTb").innerHTML=""; $("#reOut").textContent=""; return; }
+  let re;
+  try { re = new RegExp(pat, f); } catch (e) { $("#reMsg").textContent = "❌ 正则语法错误：" + e.message; $("#reTb").innerHTML=""; return; }
+  const rows = []; let m, safety = 0;
+  const global = f.includes("g");
+  if (global) { while ((m = re.exec(text)) && safety++ < 5000){
+      const groups = m.slice(1).map((g, i) => `\n  $${i+1} = ${g === undefined ? "（未匹配）" : g}`).join("");
+      rows.push(`<tr><td>${rows.length+1}</td><td>${m.index}–${m.index+m[0].length}</td><td><b>${esc(m[0])}</b>${esc(groups)}</td></tr>`);
+      if (m[0] === "") re.lastIndex++;
+  } } else {
+    m = re.exec(text);
+    if (m){ const groups = m.slice(1).map((g,i)=>`\n  $${i+1} = ${g===undefined?"（未匹配）":g}`).join(""); rows.push(`<tr><td>1</td><td>${m.index}–${m.index+m[0].length}</td><td><b>${esc(m[0])}</b>${esc(groups)}</td></tr>`); }
+  }
+  $("#reTb").innerHTML = rows.join("") || `<tr><td colspan="3" class="tip">没有匹配</td></tr>`;
+  $("#reMsg").textContent = `共 ${rows.length} 处匹配 · 标志 ${f || "（无）"}`;
+  const rep = $("#reRep").value;
+  $("#reOut").textContent = rep ? text.replace(re, rep) : "（填写「替换为」后显示结果）";
+}
+[$("#rePat"),reText,$("#reRep")].forEach(el => el.addEventListener("input", run));
+$$("#reG,#reI,#reM,#reS,#reU").forEach(el => el.addEventListener("change", run));
+document.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); });
+run();
+
+
+/* ========== 标签页切换 ========== */
+document.querySelectorAll('#regexTabs .tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('#regexTabs .tab').forEach(x => x.classList.toggle('on', x === t));
+  const m = t.dataset.mode;
+  ['Test','Gen','Vis','Ref'].forEach(x => {
+    const el = document.getElementById('mode' + x);
+    if (el) el.hidden = (x.toLowerCase() !== m);
+  });
+  if (m === 'ref' && !window.__refBuilt) buildRefTable();
+});
+
+/* ========== 从示例生成正则 ========== */
+function buildRegexFromSamples(pos, neg, opts){
+  // 简化：寻找公共前缀/后缀，字符类推断
+  if (!pos.length) return { expr: '', note: '请至少提供一个正例' };
+  // 转义
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // 如果只有一个正例且无负例，直接返回精确匹配
+  if (pos.length === 1 && !neg.length && opts.anchored){
+    return { expr: '^' + esc(pos[0]) + '$', note: '单一正例，精确匹配' };
+  }
+  // 寻找最长公共前缀
+  let prefix = pos[0];
+  for (const p of pos.slice(1)){
+    let i = 0;
+    while (i < prefix.length && i < p.length && prefix[i] === p[i]) i++;
+    prefix = prefix.slice(0, i);
+  }
+  // 寻找最长公共后缀
+  let suffix = pos[0];
+  for (const p of pos.slice(1)){
+    let i = 0;
+    while (i < suffix.length && i < p.length && suffix[suffix.length-1-i] === p[p.length-1-i]) i++;
+    suffix = suffix.slice(-i);
+  }
+  // 中间部分推断字符类
+  const middles = pos.map(p => {
+    let s = p;
+    if (prefix) s = s.slice(prefix.length);
+    if (suffix) s = s.slice(0, -suffix.length) || s;
+    return s;
+  });
+  // 简单推断：全数字 -> \d+，全字母 -> [a-zA-Z]+，混合 -> .+
+  let midPattern = '';
+  if (middles.every(m => /^\d+$/.test(m))){
+    midPattern = '\d+';
+  } else if (middles.every(m => /^[a-zA-Z]+$/.test(m))){
+    midPattern = opts.caseInsensitive ? '[a-zA-Z]+' : '[a-zA-Z]+';
+  } else if (middles.every(m => /^[a-zA-Z0-9]+$/.test(m))){
+    midPattern = opts.caseInsensitive ? '[a-zA-Z0-9]+' : '[a-zA-Z0-9]+';
+  } else {
+    midPattern = '.+';
+  }
+  let expr = (opts.anchored ? '^' : '') + esc(prefix) + midPattern + esc(suffix) + (opts.anchored ? '$' : '');
+  const flags = opts.caseInsensitive ? 'i' : '';
+  // 验证负例
+  let bad = '';
+  if (neg.length){
+    try {
+      const re = new RegExp(expr, flags);
+      for (const n of neg){
+        if (re.test(n)){ bad = n; break; }
+      }
+    } catch {}
+  }
+  return { expr, flags, note: bad ? '⚠️ 负例 ' + bad + ' 也会匹配，请补充更多正/负例' : '已生成，建议在测试页验证' };
+}
+document.getElementById('genGo').onclick = () => {
+  const raw = document.getElementById('genSamples').value;
+  const parts = raw.split(/\n\s*\n/);
+  const pos = parts[0].split(/\n/).map(x => x.trim()).filter(Boolean);
+  const neg = parts[1] ? parts[1].split(/\n/).map(x => x.trim()).filter(Boolean) : [];
+  const opts = {
+    caseInsensitive: document.getElementById('genCase').checked,
+    anchored: document.getElementById('genAnchored').checked
+  };
+  const r = buildRegexFromSamples(pos, neg, opts);
+  document.getElementById('genOut').textContent = r.note;
+  document.getElementById('genExpr').innerHTML = '建议正则：<b>' + r.expr + '</b>' + (r.flags ? ' <span style="color:var(--brand)">/' + r.flags + '</span>' : '');
+  // 可一键填入测试页
+  if (!document.getElementById('genApply')){
+    const b = document.createElement('button');
+    b.id = 'genApply'; b.className = 'btn ghost'; b.style.marginTop = '8px';
+    b.textContent = '应用到正则测试';
+    b.onclick = () => {
+      document.querySelector('[data-mode=test]').click();
+      document.getElementById('re').value = r.expr;
+      if (r.flags) document.getElementById('fl').value = r.flags;
+      run();
+    };
+    document.getElementById('genExpr').appendChild(document.createTextNode(' '));
+    document.getElementById('genExpr').appendChild(b);
+  }
+};
+
+/* ========== 可视化调试：简化 NFA → 铁轨图（SVG） ========== */
+function regexToNFA(pattern){
+  // 简化版：只处理字面量、字符类、分组、量词、或
+  // 返回 { states: [{id, edges: [{to, label, type}]}], start, accept }
+  // 这里用 Thompson 构造的极简版
+  let id = 0;
+  const newState = () => ({ id: id++, edges: [] });
+  const start = newState();
+  let current = start;
+  const stack = [];
+  let i = 0;
+  while (i < pattern.length){
+    const ch = pattern[i];
+    if (ch === '\\' && i+1 < pattern.length){
+      // 转义字符
+      const lit = pattern[i+1];
+      const next = newState();
+      current.edges.push({ to: next.id, label: lit, type: 'char' });
+      current = next;
+      i += 2;
+    } else if (ch === '['){
+      // 字符类 [...]
+      let j = i+1;
+      let neg = false;
+      if (pattern[j] === '^'){ neg = true; j++; }
+      let cls = '';
+      while (j < pattern.length && pattern[j] !== ']'){
+        if (pattern[j] === '\\' && j+1 < pattern.length){ cls += pattern[j+1]; j+=2; }
+        else if (j+2 < pattern.length && pattern[j+1] === '-'){ cls += pattern[j] + '-' + pattern[j+2]; j+=3; }
+        else { cls += pattern[j]; j++; }
+      }
+      const next = newState();
+      current.edges.push({ to: next.id, label: (neg ? '^' : '') + cls, type: 'class' });
+      current = next;
+      i = j+1;
+    } else if (ch === '('){
+      // 分组 - 简化处理为子表达式
+      stack.push(current);
+      const subStart = newState();
+      current.edges.push({ to: subStart.id, label: 'ε', type: 'eps' });
+      current = subStart;
+      i++;
+    } else if (ch === ')'){
+      const subAccept = current;
+      // 需要从栈里获取对应的 subStart
+      let subStart = null;
+      if (stack.length){
+        // 栈里存的是分组开始前的状态，我们需要记录分组开始的状态
+        // 简化：重新查找
+      }
+      if (stack.length){
+        const prev = stack.pop();
+        const next = newState();
+        subAccept.edges.push({ to: next.id, label: 'ε', type: 'eps' });
+        current = next;
+      }
+      i++;
+      // 量词检查 - 简化处理，不支持分组量词
+      if (i < pattern.length && '*+?'.includes(pattern[i])){
+        i++; // 跳过量词，简化版不处理
+      }
+    } else if (ch === '|'){
+      // 或 - 简化：回到分组开始
+      i++;
+    } else if ('*+?'.includes(ch)){
+      // 量词应用到前一个状态
+      i++;
+    } else if (ch === '.'){
+      const next = newState();
+      current.edges.push({ to: next.id, label: '·', type: 'any' });
+      current = next;
+      i++;
+    } else if (ch === '^' || ch === '$'){
+      // 锚点 - 忽略
+      i++;
+    } else {
+      const next = newState();
+      current.edges.push({ to: next.id, label: ch, type: 'char' });
+      current = next;
+      i++;
+    }
+  }
+  const accept = newState();
+  current.edges.push({ to: accept.id, label: 'ε', type: 'eps' });
+  return { states: [start], start: start.id, accept: accept.id };
+}
+
+function renderRailroad(nfa){
+  // 简化：生成一个简单的状态转移表格式 SVG
+  // 这里只做一个基础的可视化：状态节点 + 箭头
+  const states = nfa.states;
+  // 收集所有状态
+  const all = new Map();
+  function collect(s){
+    if (all.has(s.id)) return;
+    all.set(s.id, s);
+    for (const e of s.edges) collect(nfa.states.find(x => x.id === e.to) || {id:e.to, edges:[]});
+  }
+  collect(nfa.states[0]);
+  // 简单布局：水平排列
+  const nodes = [...all.values()].sort((a,b) => a.id - b.id);
+  const w = 80 * nodes.length + 40, h = 200;
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" style="background:var(--bg)"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 Z" fill="var(--line)"/></marker></defs>';
+  const y = 100, r = 22;
+  nodes.forEach((st, idx) => {
+    const x = 40 + idx * 80;
+    const isStart = st.id === nfa.start;
+    const isAccept = st.id === nfa.accept;
+    svg += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (isAccept ? 'var(--ok)' : isStart ? 'var(--brand)' : 'var(--bg2)') + '" stroke="var(--line)" stroke-width="2"/>';
+    if (isStart) svg += '<text x="' + (x-10) + '" y="' + (y-30) + '" font-size="11" fill="var(--sub)">start</text>';
+    if (isAccept) svg += '<text x="' + (x-15) + '" y="' + (y-30) + '" font-size="11" fill="var(--sub)">accept</text>';
+    svg += '<text x="' + x + '" y="' + (y+4) + '" text-anchor="middle" font-size="12" fill="var(--text)">' + st.id + '</text>';
+    // 边
+    for (const e of st.edges){
+      const to = nodes.find(n => n.id === e.to);
+      if (!to) continue;
+      const tx = 40 + nodes.indexOf(to) * 80;
+      const ty = y;
+      if (tx === x) continue; // 自环简化
+      svg += '<path d="M' + (x+r) + ',' + y + ' Q' + ((x+tx)/2) + ',' + (y-40) + ' ' + (tx-r) + ',' + ty + '" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#arrow)"/>';
+      const label = e.label === 'ε' ? 'ε' : (e.type === 'class' ? '['+e.label+']' : e.label);
+      svg += '<text x="' + ((x+tx)/2) + '" y="' + (y-45) + '" text-anchor="middle" font-size="10" fill="var(--brand)">' + label + '</text>';
+    }
+  });
+  svg += '</svg>';
+  return svg;
+}
+
+document.getElementById('visRegex').addEventListener('input', () => {
+  const val = document.getElementById('visRegex').value.trim();
+  if (!val){ document.getElementById('visDiagram').innerHTML = '输入正则后显示铁轨图'; return; }
+  try {
+    const nfa = regexToNFA(val);
+    document.getElementById('visDiagram').innerHTML = renderRailroad(nfa);
+    document.getElementById('visSteps').style.display = 'block';
+  } catch (e) {
+    document.getElementById('visDiagram').innerHTML = '<span style="color:var(--bad)">解析失败：' + e.message + '</span>';
+    document.getElementById('visSteps').style.display = 'none';
+  }
+});
+
+// 分步执行 - 简化版
+let stepState = { pos: 0, current: 0, path: [] };
+document.getElementById('visStep').onclick = () => {
+  const reStr = document.getElementById('visRegex').value;
+  const testStr = document.getElementById('visTestStr').value;
+  if (!reStr || !testStr){ alert('请先输入正则和测试字符串'); return; }
+  try {
+    const re = new RegExp(reStr);
+    const match = re.exec(testStr);
+    document.getElementById('visState').textContent = match ? '匹配：' + JSON.stringify(match) : '不匹配';
+  } catch (e) {
+    document.getElementById('visState').textContent = '错误：' + e.message;
+  }
+};
+document.getElementById('visReset').onclick = () => {
+  document.getElementById('visTestStr').value = '';
+  document.getElementById('visState').textContent = '';
+};
+
+/* ========== 常用正则速查表 ========== */
+const REF_TABLE = [
+  ['邮箱', '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', '常用邮箱格式'],
+  ['手机号(中国)', '^1[3-9]\d{9}$', '11位，13-19开头'],
+  ['身份证号(中国)', '^\d{17}[\dXx]$', '18位，最后可为X'],
+  ['URL', '^https?://[^\s/$.?#].[^\s]*$', 'http/https 链接'],
+  ['IPv4', '^((25[0-5]|2[0-4]\d|[01]?\d?\d)(\.|$)){4}$', '点分十进制'],
+  ['IPv6 简化', '^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$', '标准 IPv6'],
+  ['日期 YYYY-MM-DD', '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$', '不校验月天合法性'],
+  ['时间 HH:mm:ss', '^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$', '24小时制'],
+  ['中文', '^[\u4e00-\u9fa5]+$', '仅中文字符'],
+  ['数字', '^\d+$', '正整数'],
+  ['小数', '^\d+(\.\d+)?$', '正小数'],
+  ['用户名(字母数字下划线)', '^[a-zA-Z0-9_]{3,16}$', '常见用户名规则'],
+  ['密码(强)', '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$', '大小写+数字+特殊字符'],
+  ['HTML 标签', '<[^>]+>', '简单标签匹配'],
+  ['Base64', '^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$', '标准 Base64'],
+  ['UUID', '^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$', 'RFC 4122'],
+  ['颜色 #RRGGBB', '^#[0-9a-fA-F]{6}$', '6位十六进制'],
+  ['颜色 #RGB', '^#[0-9a-fA-F]{3}$', '3位简写'],
+];
+function buildRefTable(){
+  const tb = document.getElementById('refTable');
+  tb.innerHTML = '<table class="sl"><thead><tr><th>名称</th><th style="width:45%">正则</th><th>说明</th><th style="width:80px">操作</th></tr></thead><tbody>' +
+    REF_TABLE.map(([name, expr, desc]) => '<tr><td>' + name + '</td><td style="font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all"><code>' + expr + '</code></td><td>' + desc + '</td><td><button class="chip" data-expr="' + expr.replace(/"/g, '&quot;') + '">使用</button></td></tr>').join('') +
+    '</tbody></table>';
+  tb.querySelectorAll('[data-expr]').forEach(b => b.onclick = () => {
+    document.querySelector('[data-mode=test]').click();
+    document.getElementById('re').value = b.dataset.expr;
+    run();
+  });
+  window.__refBuilt = true;
+}
+</script>
+</body>
+</html>

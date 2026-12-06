@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时间工具 · Computer X</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563eb'/><stop offset='1' stop-color='%231d4ed8'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 30 L70 70 M70 30 L30 70' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--shadow:0 10px 30px rgba(17,24,39,.08)}
+body.theme-dark{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;align-items:center;gap:12px;height:64px;max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;margin-right:auto}
+.about-link{margin-right:0;margin-left:2px;text-align:right}
+.about-link:hover span{color:var(--brand)}
+.logo small{font-weight:500;font-size:11px;color:var(--sub);display:block;line-height:1;margin-top:2px}
+.back{font-size:14px;color:var(--sub);padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.back:hover{color:var(--brand);border-color:var(--brand)}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+main{flex:1;padding:34px 0 50px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{margin:0 0 22px;color:var(--sub);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);max-width:640px}
+input,select,button{font:inherit}
+.input{width:100%;height:44px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:0 13px;font-size:15px;outline:none}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.btn{height:44px;padding:0 18px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.row{display:flex;gap:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.kv b{color:var(--sub);font-weight:500}
+.kv code{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.res{margin-top:14px;font-size:13.5px;color:var(--sub);line-height:1.9;white-space:pre-line;word-break:break-all}
+.res b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--shadow:0 10px 30px rgba(0,0,0,.4)}body:not(.theme-light){--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--shadow:0 10px 30px rgba(0,0,0,.4)}body.theme-light{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--shadow:0 10px 30px rgba(17,24,39,.08)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="../index.html">
+      <span>Computer X<small>工具中心</small></span>
+    </a>
+    <a class="back" href="../index.html">← 返回首页</a>
+    <button class="iconbtn" id="themeBtn" aria-label="切换主题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="logo about-link" href="../about.html"><span>关于我们<small>About Us</small></span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>时间工具</h1>
+    <p class="sub">本地时间、北京时间、UTC、时间戳实时显示，也能反查日期。</p>
+    <section class="panel">
+      <div class="kv">
+        <b>本地时间</b><code id="tNow">—</code>
+        <b>北京时间</b><code id="tBj">—</code>
+        <b>UTC</b><code id="tUtc">—</code>
+        <b>Unix 时间戳</b><code id="tStamp">—</code>
+        <b>ISO 8601</b><code id="tIso">—</code>
+        <b>今年第</b><code id="tWeek">—</code>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="tCopy">复制时间戳</button></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:22px 0">
+      <div class="row">
+        <input id="tIn" class="input" placeholder="输入时间戳（秒或毫秒）或 2026-12-05 12:00" >
+        <button class="btn" id="tConv">转换</button>
+      </div>
+      <div class="res" id="tOut"></div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> Computer X</div></footer>
+<script>
+/* 剪贴板安全封装：file:// 或非安全环境下自动降级 */
+window.__copySafe = async function(t){
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
+};
+window.__pasteSafe = async function(){
+  try { if (navigator.clipboard && window.isSecureContext) return await navigator.clipboard.readText(); } catch {}
+  return prompt("当前环境无法直接读取剪贴板，请手动粘贴：") || "";
+};
+
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const themeBtn = $("#themeBtn");
+function applyTheme(t){ document.body.classList.toggle("theme-dark", t === "dark"); document.body.classList.toggle("theme-light", t === "light"); try { localStorage.setItem("computerx.theme", t); } catch {} }
+applyTheme((() => { try { return localStorage.getItem("computerx.theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); } catch { return "light"; } })());
+themeBtn.onclick = () => applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+document.getElementById("y").textContent = new Date().getFullYear();
+
+function pad(n){ return String(n).padStart(2, "0"); }
+function tick(){
+  const d = new Date();
+  $("#tNow").textContent = d.toLocaleString("zh-CN", {hour12:false});
+  $("#tBj").textContent = new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour12:false, dateStyle:"medium", timeStyle:"medium"}).format(d);
+  $("#tUtc").textContent = d.toISOString().replace("T", " ").slice(0, 19);
+  $("#tStamp").textContent = Math.floor(d.getTime()/1000);
+  $("#tIso").textContent = d.toISOString();
+  const start = new Date(d.getFullYear(), 0, 1);
+  $("#tWeek").textContent = `第 ${Math.ceil(((d - start) / 86400000 + start.getDay() + 1) / 7)} 周 · 第 ${Math.floor((d - start) / 86400000) + 1} 天`;
+}
+tick(); setInterval(tick, 1000);
+$("#tCopy").onclick = async () => { try { await window.__copySafe($("#tStamp").textContent); $("#tCopy").textContent = "已复制"; } catch {} setTimeout(() => $("#tCopy").textContent = "复制时间戳", 1200); };
+$("#tConv").onclick = () => {
+  const v = $("#tIn").value.trim(); const box = $("#tOut");
+  if (!v){ box.textContent = "请输入时间戳或日期"; return; }
+  let d;
+  if (/^\d+$/.test(v)){ const n = +v; d = new Date(n > 1e12 ? n : n * 1000); }
+  else d = new Date(v.replace(" ", "T"));
+  if (isNaN(d)) { box.textContent = "无法识别，请检查格式"; return; }
+  box.innerHTML = `时间戳：<b>${Math.floor(d.getTime()/1000)}</b><br>本地：<b>${d.toLocaleString("zh-CN", {hour12:false})}</b><br>北京：<b>${new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai", hour12:false, dateStyle:"medium", timeStyle:"medium"}).format(d)}</b><br>ISO：<b>${d.toISOString()}</b>`;
+};
+</script>
+</body>
+</html>
