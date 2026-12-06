@@ -1,0 +1,527 @@
+<!DOCTYPE
+
+    <!-- Mock 数据 -->
+    <section id="randMock" class="panel" hidden>
+      <label class="fl">JSON Schema</label>
+      <textarea id="mockSchema" placeholder='{
+  "type": "object",
+  "properties": {
+    "id": { "type": "integer" },
+    "name": { "type": "string", "format": "chinese-name" },
+    "phone": { "type": "string", "format": "phone" },
+    "email": { "type": "string", "format": "email" },
+    "address": { "type": "string", "format": "chinese-address" }
+  }
+}' style="min-height:200px;font-family:ui-monospace,monospace"></textarea>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:10px">
+        <label class="fl">生成条数 <input class="input" id="mockCount" type="number" value="10" min="1" max="1000" style="width:120px"></label>
+        <label class="fl">Locale <select class="input" id="mockLocale" style="width:120px"><option value="zh-CN">中文</option><option value="en-US">英文</option></select></label>
+        <button class="btn" id="mockGen">生成</button>
+      </div>
+      <div class="res" id="mockMsg"></div>
+      <label class="fl" style="margin-top:14px">输出 (JSON 数组)</label>
+      <textarea id="mockOut" readonly style="min-height:220px;font-family:ui-monospace,monospace"></textarea>
+    </section>
+
+    <!-- ASCII 艺术字 -->
+    <section id="randAscii" class="panel" hidden>
+      <label class="fl">输入文本</label>
+      <input class="input" id="asciiText" value="Computer X" placeholder="输入要生成的文本">
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:10px">
+        <label class="fl">字体 <select class="input" id="asciiFont" style="width:180px"></select></label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="asciiBorder"> 添加边框</label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="asciiSmush" checked> 字符紧凑</label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="asciiGen">生成</button>
+        <button class="btn ghost" id="asciiCopy">复制</button>
+      </div>
+      <div class="res" id="asciiMsg"></div>
+      <label class="fl" style="margin-top:14px">预览</label>
+      <pre id="asciiOut" style="min-height:160px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-family:ui-monospace,monospace;white-space:pre"></pre>
+    </section>
+
+ html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>随机生成 · Computer X</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563eb'/><stop offset='1' stop-color='%231d4ed8'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 30 L70 70 M70 30 L30 70' stroke='white' stroke-width='12' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--shadow:0 10px 30px rgba(17,24,39,.08)}
+body.theme-dark{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;align-items:center;gap:12px;height:64px;max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;margin-right:auto}
+.about-link{margin-right:0;margin-left:2px;text-align:right}
+.about-link:hover span{color:var(--brand)}
+.logo small{font-weight:500;font-size:11px;color:var(--sub);display:block;line-height:1;margin-top:2px}
+.back{font-size:14px;color:var(--sub);padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.back:hover{color:var(--brand);border-color:var(--brand)}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+main{flex:1;padding:34px 0 50px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{margin:0 0 22px;color:var(--sub);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);max-width:640px}
+input,select,button{font:inherit}
+.input{width:100%;height:44px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:0 13px;font-size:15px;outline:none}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.btn{height:44px;padding:0 18px;border-radius:11px;border:1px solid transparent;font-weight:600;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.row{display:flex;gap:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.kv b{color:var(--sub);font-weight:500}
+.kv code{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.res{margin-top:14px;font-size:13.5px;color:var(--sub);line-height:1.9;white-space:pre-line;word-break:break-all}
+.res b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--sub);font-size:12.5px;text-align:center}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--shadow:0 10px 30px rgba(0,0,0,.4)}body:not(.theme-light){--bg:#0d1017;--panel:#141926;--ink:#e9edf5;--sub:#9aa5b8;--line:#232b3d;--brand:#60a5fa;--brand2:#3b82f6;--shadow:0 10px 30px rgba(0,0,0,.4)}body.theme-light{--bg:#f6f7fb;--panel:#fff;--ink:#111827;--sub:#5b6474;--line:#e5e7ef;--brand:#2563eb;--brand2:#1d4ed8;--shadow:0 10px 30px rgba(17,24,39,.08)}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tab{padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
+.tab:hover{border-color:var(--brand);color:var(--brand)}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.tabsbar{margin:0 0 18px}
+.tabdesc{margin:6px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6;padding-left:2px}
+</style>
+</head>
+<body><body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="../index.html">
+      <span>Computer X<small>工具中心</small></span>
+    </a>
+    <a class="back" href="../index.html">← 返回首页</a>
+    <button class="iconbtn" id="themeBtn" aria-label="切换主题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <a class="logo about-link" href="../about.html"><span>关于我们<small>About Us</small></span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>随机生成</h1>
+    <p class="sub">随机数、骰子、抽签、密码短语、UUID 与密码生成；Mock 数据生成（按 Schema）；ASCII 艺术字生成。</p>
+
+    <div class="tabsbar">
+      <div class="tabs" id="subTabs">
+      <button class="tab on" data-mode="0" data-title="基础随机" data-desc="随机数、骰子、抽签、密码短语、密码与 UUID">基础随机</button>
+      <button class="tab" data-mode="1" data-title="Mock 数据生成" data-desc="按 JSON Schema 批量造测试数据">Mock 数据</button>
+      <button class="tab" data-mode="2" data-title="ASCII 艺术字" data-desc="把文字变成字符画，可加边框">ASCII 艺术字</button>
+      </div>
+      <div class="tabdesc" id="tabDesc">随机数、骰子、抽签、密码短语、密码与 UUID</div>
+    </div>
+
+    <!-- 基础随机 -->
+    <section id="randBasic" class="panel">
+      <h4>随机数</h4>
+      <div class="row">
+        <label class="fl" style="margin:0">最小值 <input class="input" id="rnMin" type="number" value="1" style="width:110px"></label>
+        <label class="fl" style="margin:0">最大值 <input class="input" id="rnMax" type="number" value="100" style="width:110px"></label>
+        <label class="fl" style="margin:0">数量 <input class="input" id="rnCnt" type="number" value="5" min="1" max="500" style="width:90px"></label>
+        <label class="fl" style="margin:0"><input type="checkbox" id="rnUniq" checked> 不重复</label>
+        <button class="btn" id="rnGo">生成</button>
+      </div>
+      <div class="res" id="rnOut" style="font-size:16px"></div>
+    </section>
+    <section class="panel">
+      <h4>掷骰子</h4>
+      <div class="row">
+        <label class="fl" style="margin:0">骰子数量 <input class="input" id="dCnt" type="number" value="2" min="1" max="20" style="width:90px"></label>
+        <label class="fl" style="margin:0">面数 <input class="input" id="dSide" type="number" value="6" min="2" max="100" style="width:90px"></label>
+        <button class="btn" id="dGo">掷骰子</button>
+      </div>
+      <div class="res" id="dOut" style="font-size:18px"></div>
+    </section>
+    <section class="panel">
+      <h4>抽签 / 抽名字</h4>
+      <label class="fl">每行一个名字，或使用英文逗号分隔</label>
+      <textarea id="lotIn" placeholder="张三
+李四
+王五"></textarea>
+      <div class="row" style="margin-top:12px">
+        <label class="fl" style="margin:0">抽取数量 <input class="input" id="lotCnt" type="number" value="1" min="1" max="90" style="width:90px"></label>
+        <button class="btn" id="lotGo">抽取</button>
+      </div>
+      <div class="res" id="lotOut" style="font-size:16px"></div>
+    </section>
+    <section class="panel">
+      <h4>随机密码短语</h4>
+      <div class="row">
+        <label class="fl" style="margin:0">单词数 <input class="input" id="wCnt" type="number" value="4" min="2" max="12" style="width:80px"></label>
+        <label class="fl" style="margin:0">分隔符 <select class="input" id="wSep" style="width:100px"><option>-</option><option>_</option><option>.</option><option>空格</option></select></label>
+        <button class="btn" id="wGo">生成</button>
+        <button class="btn ghost" id="wCopy">复制</button>
+      </div>
+      <div class="res" id="wOut" style="font-size:16px"></div>
+    </section>
+    <section class="panel">
+      <h4>密码强度检测</h4>
+      <label class="fl">输入密码检测强度</label>
+      <input class="input" id="pwIn" type="password" placeholder="输入要检测的密码">
+      <div style="height:8px;border-radius:999px;background:var(--line);margin-top:12px;overflow:hidden"><i id="pwBar" style="display:block;height:100%;width:0;background:var(--bad);transition:.2s"></i></div>
+      <div class="res" id="pwInfo">输入后显示强度。</div>
+    </section>
+    <section class="panel">
+      <h4>生成强密码</h4>
+      <div class="row" style="align-items:center">
+        <label class="fl">长度 <input class="input" id="genLen" type="number" min="6" max="64" value="18" style="width:90px"></label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="cLower" checked> 小写</label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="cUpper" checked> 大写</label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="cDigit" checked> 数字</label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="cSym" checked> 符号</label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="cNoAmbig"> 排除易混字符</label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="genBtn">生成</button>
+        <button class="btn ghost" id="genCopy">复制</button>
+      </div>
+      <div class="res" id="genOut" style="font-size:16px"></div>
+    </section>
+    <section class="panel">
+      <h4>UUID</h4>
+      <div class="row">
+        <button class="btn ghost" id="uuidNew">生成 UUID</button>
+        <button class="btn ghost" id="uuidCopy">复制</button>
+      </div>
+      <div class="res" id="uuidOut" style="font-size:15px"></div>
+    </section>
+
+    <!-- Mock 数据 -->
+    <section id="randMock" class="panel" hidden>
+      <label class="fl">JSON Schema</label>
+      <textarea id="mockSchema" placeholder='{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string","format":"chinese-name"}}}' style="min-height:200px;font-family:ui-monospace,monospace"></textarea>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:10px">
+        <label class="fl">生成条数 <input class="input" id="mockCount" type="number" value="10" min="1" max="1000" style="width:120px"></label>
+        <label class="fl">Locale <select class="input" id="mockLocale" style="width:120px"><option value="zh-CN">中文</option><option value="en-US">英文</option></select></label>
+        <button class="btn" id="mockGen">生成</button>
+      </div>
+      <div class="res" id="mockMsg"></div>
+      <label class="fl" style="margin-top:14px">输出 (JSON 数组)</label>
+      <textarea id="mockOut" readonly style="min-height:220px;font-family:ui-monospace,monospace"></textarea>
+    </section>
+
+    <!-- ASCII 艺术字 -->
+    <section id="randAscii" class="panel" hidden>
+      <label class="fl">输入文本</label>
+      <input class="input" id="asciiText" value="Computer X" placeholder="输入要生成的文本">
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:10px">
+        <label class="fl">字体 <select class="input" id="asciiFont" style="width:180px"></select></label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="asciiBorder"> 添加边框</label>
+        <label class="fl" style="font-size:13px"><input type="checkbox" id="asciiSmush" checked> 字符紧凑</label>
+        <button class="btn" id="asciiGen">生成</button>
+        <button class="btn ghost" id="asciiCopy">复制</button>
+      </div>
+      <div class="res" id="asciiMsg"></div>
+      <label class="fl" style="margin-top:14px">预览</label>
+      <pre id="asciiOut" style="min-height:160px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-family:ui-monospace,monospace;white-space:pre"></pre>
+    </section>
+
+  </div>
+</main><footer><footer><div class="wrap">© <span id="y"></span> Computer X</div></footer>
+<script>
+/* 剪贴板安全封装：file:// 或非安全环境下自动降级 */
+window.__copySafe = async function(t){
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
+};
+window.__pasteSafe = async function(){
+  try { if (navigator.clipboard && window.isSecureContext) return await navigator.clipboard.readText(); } catch {}
+  return prompt("当前环境无法直接读取剪贴板，请手动粘贴：") || "";
+};
+
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const themeBtn = $("#themeBtn");
+function applyTheme(t){ document.body.classList.toggle("theme-dark", t === "dark"); document.body.classList.toggle("theme-light", t === "light"); try { localStorage.setItem("computerx.theme", t); } catch {} }
+applyTheme((() => { try { return localStorage.getItem("computerx.theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); } catch { return "light"; } })());
+themeBtn.onclick = () => applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+document.getElementById("y").textContent = new Date().getFullYear();
+
+function fallbackUUID(){
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, "0"));
+  return h.slice(0,4).join("") + "-" + h.slice(4,6).join("") + "-" + h.slice(6,8).join("") + "-" + h.slice(8,10).join("") + "-" + h.slice(10,16).join("");
+}
+$("#uuidNew").onclick = () => { $("#uuidOut").textContent = crypto.randomUUID ? crypto.randomUUID() : fallbackUUID(); };
+async function copy(id, btn){
+  try { await window.__copySafe($(id).textContent); btn.textContent = "已复制"; } catch { btn.textContent = "复制失败"; }
+  setTimeout(() => btn.textContent = "复制", 1200);
+}
+$("#uuidCopy").onclick = e => copy("#uuidOut", e.currentTarget);
+$("#genCopy").onclick = e => copy("#genOut", e.currentTarget);
+$("#uuidNew").click();
+/* ---------- 随机数与抽签 ---------- */
+function rnd(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+$("#rnGo").onclick = () => {
+  const min = parseInt($("#rnMin").value) || 0, max = parseInt($("#rnMax").value) || 0, cnt = Math.min(500, Math.max(1, parseInt($("#rnCnt").value) || 1));
+  if (min > max){ $("#rnOut").textContent = "最小值不能大于最大值"; return; }
+  const span = max - min + 1;
+  const out = [];
+  if ($("#rnUniq").checked){
+    if (cnt > span){ $("#rnOut").textContent = "范围内数字不够，请减少数量"; return; }
+    const pool = Array.from({length: span}, (_, i) => min + i);
+    for (let i = 0; i < cnt; i++){ const j = rnd(pool.length); out.push(pool[j]); pool.splice(j, 1); }
+  } else for (let i = 0; i < cnt; i++) out.push(min + rnd(span));
+  $("#rnOut").textContent = out.join(", ");
+};
+$("#dGo").onclick = () => {
+  const n = Math.min(20, Math.max(1, parseInt($("#dCnt").value) || 1)), s = Math.min(100, Math.max(2, parseInt($("#dSide").value) || 6));
+  const rolls = Array.from({length: n}, () => 1 + rnd(s));
+  $("#dOut").textContent = rolls.join(" + ") + " = " + rolls.reduce((a,b) => a+b, 0);
+};
+$("#lotGo").onclick = () => {
+  const all = $("#lotIn").value.split(/[\n,，]/).map(x => x.trim()).filter(Boolean);
+  if (!all.length){ $("#lotOut").textContent = "请先输入候选名字"; return; }
+  const cnt = Math.min(all.length, Math.max(1, parseInt($("#lotCnt").value) || 1));
+  const pool = all.slice(), res = [];
+  for (let i = 0; i < cnt; i++){ const j = rnd(pool.length); res.push(pool[j]); pool.splice(j, 1); }
+  $("#lotOut").textContent = "🎉 " + res.join(" · ");
+};
+const WORDS = "apple river stone cloud tiger ocean piano lemon rocket candle forest silver garden bridge candle window winter autumn summer metal planet coffee guitar hammer island jacket kettle ladder marble needle olive pepper quartz ribbon saddle temple umbrella velvet walnut yellow zebra anchor bamboo canyon dolphin ember falcon glacier harbor igloo jungle kernel lantern meadow nectar orchid pumpkin quiver raven saffron thunder velvet whisper yonder zenith".split(" ");
+$("#wGo").onclick = () => {
+  const n = Math.min(12, Math.max(2, parseInt($("#wCnt").value) || 4));
+  const sep = $("#wSep").value === "空格" ? " " : $("#wSep").value;
+  const words = Array.from({length: n}, () => WORDS[rnd(WORDS.length)]);
+  words[0] = words[0][0].toUpperCase() + words[0].slice(1);
+  $("#wOut").textContent = words.join(sep) + rnd(100).toString().padStart(2,"0");
+};
+
+
+
+$("#rnGo").click(); $("#dGo").click(); $("#wGo").click();
+
+/* ---------- 密码强度与生成 ---------- */
+const COMMON = ["123456","password","qwerty","111111","123123","abc123","admin","letmein","iloveyou","monkey","dragon","000000","654321","5201314","woaini","qq123456","a123456","passw0rd","zxcvbnm","1qaz2wsx","asdfgh","123456789","12345678","888888","666666"];
+function analyze(pw){
+  if (!pw) return { score:0, bits:0, text:"输入后显示强度。", color:"var(--sub)" };
+  const sets = [ [/[a-z]/,26], [/[A-Z]/,26], [/\d/,10], [/[^a-zA-Z0-9]/,33] ];
+  let pool = 0; sets.forEach(([re,n]) => { if (re.test(pw)) pool += n; });
+  let bits = pw.length * Math.log2(Math.max(pool, 1));
+  if (COMMON.includes(pw.toLowerCase())) bits = Math.min(bits, 12);
+  let score = bits < 28 ? 0 : bits < 40 ? 1 : bits < 60 ? 2 : bits < 80 ? 3 : 4;
+  const labels = ["极弱","弱","中等","强","很强"];
+  const colors = ["var(--bad)","var(--bad)","var(--warn)","#22c55e","var(--ok)"];
+  // 每秒 100 亿次的离线破解尝试
+  const secs = Math.pow(2, bits) / 2 / 1e10;
+  return { score, bits, text:`强度：${labels[score]}（约 ${bits.toFixed(1)} 位熵）\n字符数：${Array.from(pw).length} · 字符种类：${sets.filter(([re]) => re.test(pw)).length}\n暴力破解平均耗时：${humanTime(secs)}`, color: colors[score] };
+}
+function humanTime(s){
+  if (!isFinite(s)) return "永远";
+  if (s < 1) return "不到 1 秒";
+  const units = [[60,"秒"],[60,"分钟"],[24,"小时"],[365,"天"],[1000,"年"]];
+  let v = s, i = 0;
+  while (i < units.length - 1 && v >= units[i][0]){ v /= units[i][0]; i++; }
+  if (i === units.length - 1) return v > 1e6 ? "远超宇宙年龄" : v.toFixed(0) + " 年";
+  return v.toFixed(1) + " " + units[i][1];
+}
+$("#pwIn").addEventListener("input", () => {
+  const r = analyze($("#pwIn").value);
+  $("#pwBar").style.width = (r.score / 4 * 100) + "%";
+  $("#pwBar").style.background = r.color;
+  $("#pwInfo").textContent = r.text;
+});
+$("#genBtn").onclick = () => {
+  const sets = [];
+  if ($("#cLower").checked) sets.push("abcdefghijkmnopqrstuvwxyz");
+  if ($("#cUpper").checked) sets.push("ABCDEFGHJKLMNPQRSTUVWXYZ");
+  if ($("#cDigit").checked) sets.push("23456789");
+  if ($("#cSym").checked) sets.push("!@#$%^&*-_=+?");
+  if ($("#cNoAmbig").checked) sets = sets.map(s => s.replace(/[lIO01o]/g, ""));
+  let all = sets.join("");
+  if (!all) { $("#genOut").textContent = "请至少选择一种字符类型"; return; }
+  const len = Math.min(64, Math.max(6, +$("#genLen").value || 18));
+  const arr = new Uint32Array(len); crypto.getRandomValues(arr);
+  let pw = Array.from(arr).map(n => all[n % all.length]).join("");
+  // 保证每种选中的字符至少出现一次
+  sets.forEach((s, i) => { if (!Array.from(pw).some(c => s.includes(c))) pw = pw.slice(0, i) + s[Math.floor(Math.random() * s.length)] + pw.slice(i + 1); });
+  $("#genOut").textContent = pw;
+};
+$("#genBtn").click();
+
+
+/* ========== Mock 数据生成 ========== */
+const MOCK_FORMATTERS = {
+  "integer": () => Math.floor(Math.random() * 10000),
+  "number": () => Math.random() * 1000,
+  "boolean": () => Math.random() > 0.5,
+  "string": () => Math.random().toString(36).substring(2, 10),
+  "email": () => `user${Math.floor(Math.random()*1000)}@example.com`,
+  "url": () => `https://example.com/${Math.random().toString(36).substring(2,8)}`,
+  "uuid": () => crypto.randomUUID(),
+  "date": () => new Date(Date.now() - Math.random()*1e12).toISOString().split('T')[0],
+  "datetime": () => new Date(Date.now() - Math.random()*1e12).toISOString(),
+  "chinese-name": () => {
+    const surnames = ["张","李","王","刘","陈","杨","黄","赵","吴","周"];
+    const given = ["伟","芳","娜","秀英","敏","静","丽","强","磊","洋"];
+    return surnames[Math.floor(Math.random()*surnames.length)] + given[Math.floor(Math.random()*given.length)] + given[Math.floor(Math.random()*given.length)];
+  },
+  "phone": () => "1" + [3,4,5,7,8,9][Math.floor(Math.random()*6)] + String(Math.floor(Math.random()*1e8)).padStart(8,'0'),
+  "id-card": () => {
+    // 简化版，不校验校验位
+    return "110101" + new Date(Date.now()-Math.random()*1e12).toISOString().split('T')[0].replace(/-/g,'') + String(Math.floor(Math.random()*1000)).padStart(3,'0') + "X";
+  },
+  "chinese-address": () => {
+    const provinces = ["北京市","上海市","广东省","江苏省","浙江省","四川省","湖北省","湖南省","河南省","河北省"];
+    const cities = ["朝阳区","海淀区","浦东新区","黄浦区","天河区","越秀区","武侯区","成华区","江汉区","洪山区"];
+    const streets = ["建国路","中山路","解放路","人民路","建设路","新华路","和平路","光明路","前进路","永安路"];
+    return provinces[Math.floor(Math.random()*provinces.length)] + cities[Math.floor(Math.random()*cities.length)] + streets[Math.floor(Math.random()*streets.length)] + Math.floor(Math.random()*100) + "号";
+  },
+  "ipv4": () => Array.from({length:4},()=>Math.floor(Math.random()*256)).join('.'),
+  "color": () => '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'),
+};
+function generateMock(schema, count, locale){
+  const results = [];
+  const props = schema.properties || {};
+  for (let i = 0; i < count; i++){
+    const obj = {};
+    for (const [key, def] of Object.entries(props)){
+      const format = def.format || def.type;
+      if (MOCK_FORMATTERS[format]){
+        obj[key] = MOCK_FORMATTERS[format]();
+      } else if (def.type === "array"){
+        obj[key] = Array.from({length: Math.floor(Math.random()*5)+1}, () => generateMock({properties: def.items}, 1, locale)[0]);
+      } else if (def.type === "object"){
+        obj[key] = generateMock(def, 1, locale)[0];
+      } else {
+        obj[key] = null;
+      }
+    }
+    results.push(obj);
+  }
+  return results;
+}
+document.getElementById('mockGen').onclick = () => {
+  const schemaText = document.getElementById('mockSchema').value;
+  const count = parseInt(document.getElementById('mockCount').value) || 10;
+  const locale = document.getElementById('mockLocale').value;
+  const msg = document.getElementById('mockMsg');
+  try {
+    const schema = JSON.parse(schemaText);
+    const data = generateMock(schema, count, locale);
+    document.getElementById('mockOut').value = JSON.stringify(data, null, 2);
+    msg.textContent = `已生成 ${data.length} 条数据`;
+    msg.style.color = 'var(--ok)';
+  } catch (e) {
+    msg.textContent = 'Schema 解析失败: ' + e.message;
+    msg.style.color = 'var(--bad)';
+  }
+};
+
+/* ========== ASCII 艺术字 ========== */
+// 简化版 FIGlet 字体数据（只包含基本字符）
+const FIGLET_FONTS = {
+  "Standard": { h: 7, baseline: 6, chars: {} },
+  "Small": { h: 5, baseline: 4, chars: {} },
+  "Big": { h: 10, baseline: 9, chars: {} },
+  "Slant": { h: 7, baseline: 6, chars: {} },
+  "Shadow": { h: 8, baseline: 7, chars: {} },
+  "Digital": { h: 6, baseline: 5, chars: {} },
+};
+// 这里用简单的内置字体渲染（演示用），实际可加载完整 FIGlet 字体文件
+const SIMPLE_FONTS = {
+  "Standard": {
+    "A": ["  #  "," # # "," # # "," ### "," # # "," # # "," # # "],
+    "B": [" ##  "," # # "," # # "," ##  "," # # "," # # "," ##  "],
+    "C": [" ### "," #   "," #   "," #   "," #   "," # # "," ### "],
+    "D": [" ##  "," # # "," # # "," # # "," # # "," # # "," ##  "],
+    "E": [" ### "," #   "," #   "," ##  "," #   "," #   "," ### "],
+    "F": [" ### "," #   "," #   "," ##  "," #   "," #   "," #   "],
+    "G": [" ### "," #   "," #   "," # ##"," # # "," # # "," ### "],
+    "H": [" # # "," # # "," # # "," ### "," # # "," # # "," # # "],
+    "I": [" ### ","  #  ","  #  ","  #  ","  #  ","  #  "," ### "],
+    "J": ["  ## ","  #  ","  #  ","  #  ","  #  "," # # "," ### "],
+    "K": [" # # "," # # "," ##  "," #   "," ##  "," # # "," # # "],
+    "L": [" #   "," #   "," #   "," #   "," #   "," #   "," ### "],
+    "M": [" # # "," ## ##"," # # #"," # # #"," #   #"," #   #"," #   #"],
+    "N": [" # # "," ## # "," # ## "," # ## "," # ## "," # ## "," # # "],
+    "O": [" ### "," # # "," # # "," # # "," # # "," # # "," ### "],
+    "P": [" ##  "," # # "," # # "," ##  "," #   "," #   "," #   "],
+    "Q": [" ### "," # # "," # # "," # # "," # ##"," # # "," ### #"],
+    "R": [" ##  "," # # "," # # "," ##  "," ##  "," # # "," # # "],
+    "S": [" ### "," #   "," #   "," ### ","   # ","   # "," ### "],
+    "T": [" ### ","  #  ","  #  ","  #  ","  #  ","  #  ","  #  "],
+    "U": [" # # "," # # "," # # "," # # "," # # "," # # "," ### "],
+    "V": [" # # "," # # "," # # "," # # "," # # "," # # ","  #  "],
+    "W": [" #   #"," #   #"," #   #"," # # #"," # # #"," ## ##"," # # "],
+    "X": [" # # "," # # ","  #  ","  #  ","  #  "," # # "," # # "],
+    "Y": [" # # "," # # ","  #  ","  #  ","  #  ","  #  ","  #  "],
+    "Z": [" ### ","   # ","  #  ","  #  "," #   "," #   "," ### "],
+    "0": [" ### "," # # "," # # "," # # "," # # "," # # "," ### "],
+    "1": ["  #  "," ##  ","  #  ","  #  ","  #  ","  #  "," ### "],
+    "2": [" ### "," # # ","   # ","  #  "," #   "," #   "," ### "],
+    "3": [" ### ","   # ","   # "," ### ","   # ","   # "," ### "],
+    "4": [" # # "," # # "," # # "," ### ","   # ","   # ","   # "],
+    "5": [" ### "," #   "," #   "," ### ","   # ","   # "," ### "],
+    "6": [" ### "," #   "," #   "," ### "," # # "," # # "," ### "],
+    "7": [" ### ","   # ","  #  ","  #  "," #   "," #   "," #   "],
+    "8": [" ### "," # # "," # # "," ### "," # # "," # # "," ### "],
+    "9": [" ### "," # # "," # # "," ### ","   # ","   # "," ### "],
+    " ": ["     ","     ","     ","     ","     ","     ","     "],
+    "-": ["     ","     ","     "," ### ","     ","     ","     "],
+    ".": ["     ","     ","     ","     ","     ","  #  ","  #  "],
+    ":": ["     ","  #  ","     ","     ","  #  ","     ","     "],
+  }
+};
+function renderAscii(text, styleName, addBorder, smush){
+  const glyphs = SIMPLE_FONTS["Standard"];
+  const H = 7;
+  const lines = Array(H).fill("");
+  const gap = smush ? "" : " ";
+  for (const ch of String(text).toUpperCase()){
+    const glyph = glyphs[ch] || glyphs[" "] || Array(H).fill("     ");
+    for (let r = 0; r < H; r++) lines[r] += glyph[r] + gap;
+  }
+  // 风格：实心块 / 反色 / 字符描边
+  const out = lines.map(l => {
+    if (styleName === "实心块") return l.replace(/#/g, "█");
+    if (styleName === "反色") return l.replace(/#/g, " ").replace(/ /g, "█");
+    if (styleName === "方块") return l.replace(/#/g, "▓");
+    return l;
+  });
+  let res = out.map(l => l.replace(/\s+$/, "")).join("\n");
+  if (addBorder){
+    const w = Math.max(...res.split("\n").map(l => l.length));
+    const top = "╔" + "═".repeat(w + 2) + "╗";
+    const bot = "╚" + "═".repeat(w + 2) + "╝";
+    res = [top, ...res.split("\n").map(l => "║ " + l.padEnd(w) + " ║"), bot].join("\n");
+  }
+  return res;
+}
+document.getElementById('asciiFont').innerHTML = ['字符 #','实心块','反色','方块'].map(f => `<option value="${f}">${f}</option>`).join("");
+document.getElementById('asciiGen').onclick = () => {
+  const text = document.getElementById('asciiText').value;
+  const font = document.getElementById('asciiFont').value;
+  const border = document.getElementById('asciiBorder').checked;
+  const smush = document.getElementById('asciiSmush').checked;
+  if (!text.trim()){ alert("请输入文本"); return; }
+  const out = renderAscii(text, font, border, smush);
+  document.getElementById('asciiOut').textContent = out;
+  document.getElementById('asciiMsg').textContent = `生成完成 (${text.length} 字符, ${font} 字体)`;
+  document.getElementById('asciiMsg').style.color = 'var(--ok)';
+};
+document.getElementById('asciiCopy').onclick = e => copyText(document.getElementById('asciiOut').textContent, e.currentTarget);
+// 初始生成
+setTimeout(() => document.getElementById('asciiGen').click(), 100);
+document.querySelectorAll('#subTabs .tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('#subTabs .tab').forEach(x => x.classList.toggle('on', x === t));
+  const d = document.getElementById('tabDesc');
+  if (d) d.textContent = t.dataset.desc || '';
+  showPanel(t.dataset.mode);
+});
+function showPanel(mode){
+  const ids = ['randBasic','randMock','randAscii'];
+  const i = Number(mode);
+  ids.forEach((id, k) => { const el = document.getElementById(id); if (el) el.hidden = k !== i; });
+}
+</script>
+</body>
+</html>
